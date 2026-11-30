@@ -12,7 +12,7 @@
 
 <script lang="ts">
 import { defineComponent, computed } from 'vue'
-import { useCountDown } from '../../../../composables/global/useCountDown'
+import { useTimerSession } from '../../../../composables/global/useTimerSession'
 import AppOverlay from '../../../app/AppOverlay.vue'
 import { useViewController } from '../../../../composables/global/useViewController'
 
@@ -21,20 +21,18 @@ export default defineComponent({
 		AppOverlay,
 	},
 	setup() {
-		const { time, clearTimer } = useCountDown()
+		const { countdownDigit, cancel } = useTimerSession()
 		const { transitionToView, AppView } = useViewController()
 
 		const countDownTime = computed(() => {
-			return time.value > -1 ? String(time.value) : ''
+			return countdownDigit.value > 0 ? String(countdownDigit.value) : ''
 		})
 
 		const onCancel = () => {
-			if (time.value > 2) {
-				return // avoid cancelling before animation is finished
+			// cancel() is locked while the view-reveal animation plays
+			if (cancel()) {
+				transitionToView(AppView.MENU)
 			}
-
-			transitionToView(AppView.MENU)
-			clearTimer()
 		}
 		return {
 			countDownTime,

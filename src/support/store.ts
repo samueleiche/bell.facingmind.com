@@ -10,7 +10,6 @@ const startWithSoundCache = storage.fetch('startWithSound')
 
 const state = reactive({
 	timerInterval: timerIntervalCache || 60000,
-	timerElapsed: 0,
 	reducedMotion: prefersReducedMotionCache ? prefersReducedMotionCache === 'true' : prefersReducedMotion,
 	startWithSound: startWithSoundCache ? startWithSoundCache === 'true' : true,
 	backgroundId: backgroundIdCache || 1,
@@ -20,9 +19,6 @@ const actions = {
 	setTimerInterval(value: number) {
 		state.timerInterval = value
 		storage.store('timerInterval', String(value))
-	},
-	setTimerElapsed(value: number) {
-		state.timerElapsed = value
 	},
 	toggleReducedMotion() {
 		state.reducedMotion = !state.reducedMotion

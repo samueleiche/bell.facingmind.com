@@ -8,6 +8,8 @@
 		"build": "run-p type-check \"build-only {@}\" --",
 		"preview": "vite preview",
 		"build-only": "vite build",
+		"test": "vitest run",
+		"test:watch": "vitest",
 		"lint": "eslint . --fix",
 		"prettier": "prettier . --write",
 		"type-check": "vue-tsc -p tsconfig.app.json --noEmit",
@@ -35,6 +37,7 @@
 		"vite-plugin-ejs": "^1.7.0",
 		"vite-plugin-mkcert": "^2.0.0",
 		"vite-plugin-pwa": "^1.2.0",
+		"vitest": "^4.1.8",
 		"vue-tsc": "^3.2.6"
 	}
 }

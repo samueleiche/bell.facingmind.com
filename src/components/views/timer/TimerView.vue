@@ -17,17 +17,17 @@ import { onMounted, onBeforeUnmount, watchPostEffect, ref, computed, defineCompo
 
 import { store } from '../../../support/store'
 import { audio, playAudio, pauseAudio } from '../../../support/audio'
-import { easeInOutQuint, toPx, m2PI, mPI2 } from '../../../support/utils'
+import { toPx, m2PI, mPI2 } from '../../../support/utils'
 import { trackEvent, trackView } from '../../../support/analytics'
 import { requestWakeLock, releaseWakeLock } from '../../../support/wakeLock'
 import { sendNotification } from '../../../support/notification'
 import { updateThemeColorMeta } from '../../../support/dom'
+import { type TimerBell, type TimerFrame } from '../../../support/timerSession'
 
 import { useLayoutSize } from '@/composables/useLayoutSize'
-import { useRaf } from '../../../composables/useRaf'
 import { useOverlay, OverlayName } from '../../../composables/global/useOverlay'
 import { useEventListener } from '../../../composables/useEventListener'
-import { useCountDown } from '../../../composables/global/useCountDown'
+import { useTimerSession } from '../../../composables/global/useTimerSession'
 
 import AppLayout from '../../app/AppLayout.vue'
 import AppOverlayTransition from '../../app/AppOverlayTransition.vue'
@@ -35,14 +35,10 @@ import TimerOverlay from './components/TimerOverlay.vue'
 import CountDownOverlay from './components/CountDownOverlay.vue'
 
 import { drawCircle, drawPoint, drawBackground } from './utils/canvas'
-import {
-	MIN_VISIBLE_PROGRESS,
-	TRANSITION_IN_MS,
-	REWIND_DURATION_MS,
-	CIRCLE_COLOR,
-	CIRCLE_BACKGROUND_COLOR,
-	backgroundImage,
-} from './utils/config'
+import { CIRCLE_COLOR, CIRCLE_BACKGROUND_COLOR, backgroundImage } from './utils/config'
+
+// matches AppViewTransition's 1s clip-path reveal; cancelling mid-animation orphans the view
+const CANCEL_LOCK_MS = 1000
 
 const circle = {
 	baseRadius: 100,
@@ -66,13 +62,11 @@ export default defineComponent({
 
 		const { layoutWidth, layoutHeight } = useLayoutSize()
 		const { addOverlay, removeOverlay, isOverlayActive } = useOverlay()
-		const { time: countDownTime, startTimer } = useCountDown()
+		const { phase, begin, end } = useTimerSession()
 
 		const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 		const isStartSoundEnabled = computed(() => store.state.startWithSound)
-		const timerInterval = computed(() => store.state.timerInterval)
-		let timerStart = 0
 
 		function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 			const ctx = canvas.getContext('2d')!
@@ -109,14 +103,14 @@ export default defineComponent({
 
 			requestWakeLock()
 
-			const { start, stop } = useRaf((elapsed) => {
-				if (!timerStart) {
-					timerStart = Date.now()
-				}
+			useEventListener(ctx.canvas, 'click', () => {
+				addOverlay(OverlayName.Timer)
+			})
 
-				const elapsedTotal = Date.now() - timerStart
-				store.actions.setTimerElapsed(elapsedTotal)
+			// the session captures the interval; changing the setting mid-session has no effect
+			const intervalMs = store.state.timerInterval
 
+			function draw(frame: Extract<TimerFrame, { phase: 'running' }>) {
 				drawBackground({ ctx, img: backgroundImage })
 				drawCircle({
 					circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
@@ -125,68 +119,50 @@ export default defineComponent({
 					ctx,
 				})
 
-				const progress = elapsed / timerInterval.value
-				// begin arc from top (-Math.PI / 2 = -1.57) and end at the top (Math.PI * 2 - Math.PI / 2 = 4.71)
-				let startAngle = -mPI2
-				const endAngle = m2PI * progress + -mPI2
+				// the engine hands fractions of a full turn; arcs begin at the top (-PI/2)
+				const startAngle = m2PI * frame.trail - mPI2
+				const endAngle = m2PI * frame.progress - mPI2
 
-				// calc rewinding angle from startAngle
-				if (elapsed > timerInterval.value - REWIND_DURATION_MS) {
-					const elapsedRewind = Math.min(
-						REWIND_DURATION_MS,
-						elapsed - timerInterval.value + REWIND_DURATION_MS,
-					)
-					const reverseProgress = 1 - elapsedRewind / REWIND_DURATION_MS
-					const reverseProgressEase = Math.max(easeInOutQuint(reverseProgress), MIN_VISIBLE_PROGRESS)
-
-					startAngle = Math.min(-m2PI * reverseProgressEase - mPI2 + m2PI, endAngle)
-				}
-
-				// draw progress circle
-				circle.opacity = Math.min(elapsedTotal / TRANSITION_IN_MS, 1)
+				circle.opacity = frame.opacity
 				drawCircle({ circle, startAngle, endAngle, ctx })
 				drawPoint({ circle, angle: endAngle, ctx })
+			}
 
-				if (elapsed >= timerInterval.value) {
-					const elapsedMins = timerInterval.value / (60 * 1000)
-
-					playAudio(audio.defaultBowl)
-
-					trackEvent('audio_play', {
-						category: 'Timer',
-						label: 'Sound',
-						value: elapsedMins,
-						nonInteraction: true,
-					})
-					sendNotification('OM says:', `${elapsedMins}min passed`)
-
-					stop()
-					start()
+			function onBell(bell: TimerBell) {
+				if (bell === 'start' && !isStartSoundEnabled.value) {
+					return
 				}
-			})
 
-			useEventListener(ctx.canvas, 'click', () => {
-				addOverlay(OverlayName.Timer)
-			})
+				const intervalMins = intervalMs / (60 * 1000)
 
-			startTimer(3, async () => {
-				try {
-					if (isStartSoundEnabled.value) {
-						await playAudio(audio.defaultBowl)
+				playAudio(audio.defaultBowl).catch(console.error)
 
-						trackEvent('audio_play', {
-							category: 'Timer',
-							label: 'Sound (initial)',
-							value: timerInterval.value / (60 * 1000),
-							nonInteraction: true,
-						})
+				trackEvent('audio_play', {
+					category: 'Timer',
+					label: bell === 'start' ? 'Sound (initial)' : 'Sound',
+					value: intervalMins,
+					nonInteraction: true,
+				})
+
+				if (bell === 'interval') {
+					sendNotification('OM says:', `${intervalMins}min passed`)
+				}
+			}
+
+			begin({
+				intervalMs,
+				cancelLockMs: CANCEL_LOCK_MS,
+				onFrame: (frame) => {
+					if (frame.phase !== 'running') {
+						return
 					}
 
-					start()
-				} catch (err) {
-					alert(err)
-					console.error(err)
-				}
+					draw(frame)
+
+					if (frame.bell) {
+						onBell(frame.bell)
+					}
+				},
 			})
 		})
 
@@ -207,20 +183,20 @@ export default defineComponent({
 		})
 
 		watchPostEffect(() => {
-			if (countDownTime.value > 0 && !isOverlayActive(OverlayName.CountDown)) {
+			if (phase.value === 'countdown' && !isOverlayActive(OverlayName.CountDown)) {
 				addOverlay(OverlayName.CountDown)
 			}
 
-			if (countDownTime.value < 0) {
+			if (phase.value !== 'countdown') {
 				removeOverlay(OverlayName.CountDown)
 			}
 		})
 
 		onBeforeUnmount(() => {
 			try {
+				end()
 				pauseAudio(audio.defaultBowl)
 				releaseWakeLock()
-				store.actions.setTimerElapsed(0)
 			} catch (err) {
 				console.error(err)
 			}

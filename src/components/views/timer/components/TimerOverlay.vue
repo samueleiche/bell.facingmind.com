@@ -26,6 +26,7 @@ import { timerOptions } from '../../../../support/settings'
 
 import { useOverlay, OverlayName } from '../../../../composables/global/useOverlay'
 import { useViewController } from '../../../../composables/global/useViewController'
+import { useTimerSession } from '../../../../composables/global/useTimerSession'
 
 import AppOverlay from '../../../app/AppOverlay.vue'
 
@@ -36,6 +37,7 @@ export default defineComponent({
 	setup() {
 		const { transitionToView, AppView } = useViewController()
 		const { removeOverlay } = useOverlay()
+		const { totalElapsedMs } = useTimerSession()
 
 		const activeIntervalDuration = computed(() => {
 			const timerInterval = store.state.timerInterval
@@ -43,8 +45,7 @@ export default defineComponent({
 		})
 
 		const totalElapsedTime = computed(() => {
-			const elapsedTime = store.state.timerElapsed
-			return new Date(elapsedTime).toISOString().substring(11, 19)
+			return new Date(totalElapsedMs.value).toISOString().substring(11, 19)
 		})
 
 		function stop(event: MouseEvent) {
