@@ -9,6 +9,10 @@
 		<AppOverlayTransition>
 			<CountDownOverlay v-if="isOverlayActive(OverlayName.CountDown)" />
 		</AppOverlayTransition>
+
+		<AppOverlayTransition>
+			<BreathOverlay v-if="isOverlayActive(OverlayName.Breath) && !isOverlayActive(OverlayName.Timer)" />
+		</AppOverlayTransition>
 	</AppLayout>
 </template>
 
@@ -33,6 +37,9 @@ import AppLayout from '@/components/app/AppLayout.vue'
 import AppOverlayTransition from '@/components/app/AppOverlayTransition.vue'
 import TimerOverlay from './components/TimerOverlay.vue'
 import CountDownOverlay from './components/CountDownOverlay.vue'
+import BreathOverlay from './components/BreathOverlay.vue'
+
+import { useBreath } from './composables/useBreath'
 
 import { drawCircle, drawPoint, drawBackground } from './utils/canvas'
 import {
@@ -60,6 +67,7 @@ export default defineComponent({
 		AppOverlayTransition,
 		TimerOverlay,
 		CountDownOverlay,
+		BreathOverlay,
 	},
 	setup() {
 		updateThemeColorMeta('#000000')
@@ -67,6 +75,7 @@ export default defineComponent({
 		const { layoutWidth, layoutHeight } = useLayoutSize()
 		const { addOverlay, removeOverlay, isOverlayActive } = useOverlay()
 		const { time: countDownTime, startTimer } = useCountDown()
+		const { startBreath } = useBreath()
 
 		const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -165,6 +174,8 @@ export default defineComponent({
 						'Begin again.',
 					].join(' ')
 					sendNotification(notificationTitle, notificationBody)
+
+					startBreath()
 
 					stop()
 					start()

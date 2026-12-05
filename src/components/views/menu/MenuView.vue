@@ -21,6 +21,11 @@
 				@click="toggleReducedMotionMode"
 			/>
 			<FooterButton
+				:active="isBreathGuideEnabled"
+				:label="isBreathGuideEnabled ? 'Breath guide (on)' : 'Breath guide (off)'"
+				@click="toggleBreathGuide"
+			/>
+			<FooterButton
 				v-if="canAskNotificationPermission"
 				label="Desktop notifications (ask)"
 				@click="askNotificationPermission"
@@ -65,6 +70,7 @@ const appVersion = import.meta.env.VITE_APP_VERSION
 const timerInterval = computed(() => store.state.timerInterval)
 const isReducedMotionMode = computed(() => store.state.reducedMotion)
 const isStartSoundEnabled = computed(() => store.state.startWithSound)
+const isBreathGuideEnabled = computed(() => store.state.breathGuide)
 
 const canAskNotificationPermission = ref(!isMobile() && !!getNotificationPermission().default)
 
@@ -80,6 +86,10 @@ function toggleReducedMotionMode() {
 
 function toggleStartWithSound() {
 	store.actions.toggleStartWithSound()
+}
+
+function toggleBreathGuide() {
+	store.actions.toggleBreathGuide()
 }
 
 function openAbout(event: MouseEvent) {
