@@ -181,7 +181,7 @@ function onSelect(id: number, event: PointerEvent) {
 	flex-wrap: wrap;
 	justify-content: center;
 	align-items: center;
-	padding: 0 16px;
+	padding: 0 16px 8px 16px;
 	gap: 0 0.75rem;
 	position: absolute;
 	bottom: 0;

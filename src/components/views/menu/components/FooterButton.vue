@@ -26,7 +26,7 @@ export default defineComponent({
 .footer-button {
 	text-align: center;
 	font-size: 12px;
-	line-height: 24px;
+	line-height: 28px;
 	color: var(--primary-dark);
 	-webkit-tap-highlight-color: transparent;
 	user-select: none;
@@ -35,7 +35,7 @@ export default defineComponent({
 	&:not(.footer-button-passive) {
 		cursor: pointer;
 
-		&:hover {
+		.app-layout:not(.app-layout--mobile) &:hover {
 			opacity: 0.7;
 		}
 	}
