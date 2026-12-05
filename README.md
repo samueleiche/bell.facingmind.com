@@ -51,7 +51,7 @@ A simple plan:
 
 That is all there is to it, and it takes less than a minute.
 
-**A word of warning.** After a while the mind learns to bargain: _just this once I'll keep working._ A few weeks later you no longer hear the bell at all. This happens to everyone, and it is not a failure. You can renew the intention to stop at any time. If the bell has become background noise, choose a longer interval, or use it for one part of the day only, and start again from there.
+**A word of warning.** After a while the mind learns to bargain: _just this once I’ll keep working._ A few weeks later you no longer hear the bell at all. This happens to everyone, and it is not a failure. You can renew the intention to stop at any time. If the bell has become background noise, choose a longer interval, or use it for one part of the day only, and start again from there.
 
 Start small for the same reason. Get used to the routine first, then increase gradually.
 
@@ -69,7 +69,7 @@ It also helps to remember what is being trained. Most of the quality of our expe
 
 #### Through the day
 
-Set a longer interval, 20, 30 or 60 minutes, and leave it running while you work, study, cook or teach. Meditation teachers advise checking for tension throughout the day. The bell is there to support you in remembering to do it. They also advise treating idle moments, in a queue or at a bus stop, as time for practice rather than time lost. The bell can't follow you everywhere, but the habit it builds can.
+Set a longer interval, 20, 30 or 60 minutes, and leave it running while you work, study, cook or teach. Meditation teachers advise checking for tension throughout the day. The bell is there to support you in remembering to do it. Teachers also advise treating idle moments, in a queue or at a bus stop, as time for practice rather than time lost. The bell can’t follow you everywhere, but the habit it builds can.
 
 #### For meditation
 
@@ -86,10 +86,10 @@ Sitting practice keeps the basic skill sharp, but the skill is meant for the res
 
 #### For a beautiful mind
 
-> Every half hour, think to yourself: "I hope others can be happy." You can think that interchangeably with: "I hope they can all be free from suffering."\
+> Every half hour, think to yourself: “I hope others can be happy.” You can think that interchangeably with: “I hope they can all be free from suffering.”\
 > ― Khyentse Norbu
 
-Instead of following the breath, use it to turn your mind toward the good of others. Mahayana Buddhism calls this attitude _bodhicitta_ and regards it as the highest motivation. Whatever you are in the middle of, the bell is a chance to think: _may my activities, in their own way, serve the welfare of all beings._ A moment of goodwill every half hour is small, but as long as you are willing to do this, it is impossible that no result will come.
+Instead of following the breath, use the bell to turn your mind toward the good of others. Mahayana Buddhism calls this attitude _bodhicitta_ and regards it as the highest motivation. Whatever you are in the middle of, the bell is a chance to think: _may my activities, in their own way, serve the welfare of all beings._ A moment of goodwill every half hour is small, but as long as you are willing to do this, it is impossible that no result will come.
 
 #### For anything else
 
@@ -99,14 +99,14 @@ You can also use it to timebox work, steep tea, remind yourself to stand up and 
 
 ## Features
 
-- **Cross-Platform**: Runs in any widely-used browser on mobile or desktop.
+- **Cross-Platform**: Runs in any widely used browser on mobile or desktop.
 - **Installable**: Behaves like a native app once added to your home screen or desktop.
 - **Offline Access**: Works without an internet connection.
-- **Minimal Design**: Simple, focused, and meaningful screens.
+- **Minimal Design**: Simple, focused and meaningful screens.
 
 #### Notes on usage
 
-Browsers save memory by suspending inactive tabs, which silences the timer. On desktop, install the app (recommended) or add the site to your browser's Memory Saver exceptions.
+Browsers save memory by suspending inactive tabs, which silences the timer. On desktop, install the app (recommended) or add the site to your browser’s Memory Saver exceptions.
 
 On mobile, the app may go idle when it is in the background or the screen is off, because of system optimizations and [PWA constraints](https://bugs.chromium.org/p/chromium/issues/detail?id=889077). To help with this, the app uses the [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) to keep the screen on while the timer runs. Keeping the screen on uses more battery.
 
@@ -141,8 +141,8 @@ npm run dev
 ## Credits
 
 - Inspired by:
-    - Thich Nhat Hanh's _Bell of Mindfulness_
-    - Futureproof's _Awareness_
+    - Thich Nhat Hanh’s _Bell of Mindfulness_
+    - Futureproof’s _Awareness_
 - Sound effect: Ben Burnes
 - Bowl image: SivanaSpirit
 - Background images: Geran de Klerk, Bahman Farzad, Otaka Photos
@@ -153,6 +153,6 @@ Sati Bell is free to use and [open source](https://github.com/samueleiche/bell.f
 
 <!-- about:end -->
 
-## Licence
+## License
 
-The [code](https://github.com/samueleiche/bell.facingmind.com) is licensed under [MIT](./LICENCE).
+The [code](https://github.com/samueleiche/bell.facingmind.com) is licensed under [MIT](./LICENSE).

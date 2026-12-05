@@ -30,7 +30,7 @@ export default defineComponent({
 
 		const onCancel = () => {
 			if (time.value > 2) {
-				return // avoid cancelling before animation is finished
+				return // avoid canceling before animation is finished
 			}
 
 			transitionToView(AppView.MENU)
