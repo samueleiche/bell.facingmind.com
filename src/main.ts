@@ -14,7 +14,6 @@ const taglines = [
 	'Same bell, new moment',
 	'Mastery lives in repetition',
 	'What you repeat, you become',
-	"You're invited, every time",
 	'Each pause, more familiar',
 ]
 const documentTagline = taglines[Math.floor(Math.random() * taglines.length)]
