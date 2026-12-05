@@ -30,7 +30,7 @@ So a _sati bell_ is a remembering bell. For now the bell reminds you. With pract
 
 ## Why a bell
 
-> The opposite of mindfulness is forgetfulness. — Thich Nhat Hanh
+> The opposite of mindfulness is forgetfulness. ― Thich Nhat Hanh
 
 Left alone, the mind wanders. Attention swings from one thought to the next the way a monkey swings from branch to branch. Working at a computer makes it worse. Hours go by and you forget you have a body, let alone that you are breathing.
 
@@ -46,7 +46,7 @@ A simple plan:
 
 1. **Stop.** Let go of what you are doing, just for a minute.
 2. **Breathe.** Take three breaths and feel each one.
-3. **Check in.** Notice your posture. Relax the eyes, forehead, jaw, neck and shoulders. Notice how your mind is right now, clouded or clear, without judging it.
+3. **Check in.** Notice your posture and release tension in your face, neck and shoulders. Notice how your mind is right now, clouded or clear, without judging it.
 4. **Return.** Go back to your task, or to the task you meant to be doing before you drifted.
 
 That is all there is to it, and it takes less than a minute.
@@ -57,7 +57,7 @@ Start small for the same reason. Get used to the routine first, then increase gr
 
 ## Short moments, many times
 
-> The training in recognizing mind essence is this: short moments repeated many times. There is no other way. — Tulku Urgyen Rinpoche
+> The training in recognizing mind essence is this: short moments repeated many times. There is no other way. ― Tulku Urgyen Rinpoche
 
 A habit of mindfulness begins with commitments small enough to keep. A short pause is easy to make genuine. A long one, forced, tends to turn dull or restless, and then it is a pause in name only.
 
@@ -69,25 +69,25 @@ It also helps to remember what is being trained. Most of the quality of our expe
 
 #### Through the day
 
-Set a longer interval, 20, 30 or 60 minutes, and leave it running while you work, study, cook or teach. Meditation teachers often advise checking your posture throughout the day and treating idle moments, in a queue or at a bus stop, as time for practice rather than time lost. With the bell running, you don't have to remember to do it.
+Set a longer interval, 20, 30 or 60 minutes, and leave it running while you work, study, cook or teach. Meditation teachers advise checking for tension throughout the day. The bell is there to support you in remembering to do it. They also advise treating idle moments, in a queue or at a bus stop, as time for practice rather than time lost. The bell can't follow you everywhere, but the habit it builds can.
 
 #### For meditation
 
-> Mind is the child, mindfulness is the parent. — Ajahn Chah
+> Mind is the child, mindfulness is the parent. ― Ajahn Chah
 
 Formal sitting needs very little equipment, but a recurring bell is useful in a few ways:
 
-- **Posture check.** Each bell is a cue to scan the body for tension and to straighten up.
-- **Remindfulness.** If the mind has wandered or gone dull, the bell brings you back to your original intention.
-- **Undivided attention.** With a timer running you don't have to wonder how long you have been sitting or when to stop. You can put that monitoring down and give your whole attention to practice.
-- **Stopping early.** End the session while interest is still high, instead of waiting for discomfort or boredom. Leaving a little early makes it easy to want to come back tomorrow.
+- **Checking your posture.** Each bell is a cue to scan the body for any tension or to straighten up.
+- **Beginning again.** If the mind has wandered or gone dull, the bell is a reminder to return to your original intention or instruction.
+- **Settling without worry.** A fast-paced life habituates us to perpetual time management and planning, which can create an undercurrent of anxiety during meditation. A guided timer lets you safely immerse yourself in practice. Remove the distraction of self-monitoring and remain unconcerned about the duration of the session or when it will end.
+- **Stopping early.** Embrace “short moments” by ending your session while your interest is still high, rather than waiting for discomfort or boredom. Stopping early builds a positive behavioral loop, ensuring you remain eager to return to your practice.
 
-Sitting practice keeps the basic skill sharp, but the skill is meant for the rest of your day. In Plum Village there may be only one hour of formal sitting scheduled each day, for this reason. The bell is one way to carry the practice off the cushion.
+Sitting practice keeps the basic skill sharp, but the skill is meant for the rest of your day. For this reason, Plum Village may schedule only one hour of formal sitting each day. The bell is one way to carry the practice off the cushion.
 
 #### For a beautiful mind
 
 > Every half hour, think to yourself: "I hope others can be happy." You can think that interchangeably with: "I hope they can all be free from suffering."\
-> — Khyentse Norbu
+> ― Khyentse Norbu
 
 Instead of following the breath, use it to turn your mind toward the good of others. Mahayana Buddhism calls this attitude _bodhicitta_ and regards it as the highest motivation. Whatever you are in the middle of, the bell is a chance to think: _may my activities, in their own way, serve the welfare of all beings._ A moment of goodwill every half hour is small, but as long as you are willing to do this, it is impossible that no result will come.
 
