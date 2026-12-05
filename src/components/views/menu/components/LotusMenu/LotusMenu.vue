@@ -144,15 +144,15 @@ export default defineComponent({
 	}
 
 	&:not(.lotus-menu-option-transition-enter-active) {
-		&:focus::before,
-		&:active::before {
+		&:focus::before {
 			opacity: 1;
 		}
 	}
 
 	.app-layout:not(.app-layout--mobile) & {
 		&:not(.lotus-menu-option-transition-enter-active) {
-			&:hover::before {
+			&:hover::before,
+			&:active::before {
 				opacity: 1;
 			}
 		}
