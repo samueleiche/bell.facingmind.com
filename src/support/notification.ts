@@ -1,5 +1,7 @@
 const isWebNotificationSupported = 'Notification' in window
 
+let activeNotification: Notification | undefined
+
 export function getNotificationPermission() {
 	if (!isWebNotificationSupported) {
 		return {
@@ -21,11 +23,20 @@ export function sendNotification(title: string, body: string) {
 	}
 
 	try {
-		new Notification(title, {
+		activeNotification?.close()
+
+		const notification = new Notification(title, {
 			body: body,
 			icon: '/android-chrome-192x192.png',
 			silent: true,
 		})
+
+		notification.onclick = () => {
+			window.focus()
+			notification.close()
+		}
+
+		activeNotification = notification
 	} catch (err) {
 		console.error('[sendNotification]: Failed to send notification: ', err)
 	}

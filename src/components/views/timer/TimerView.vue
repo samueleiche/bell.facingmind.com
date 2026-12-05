@@ -158,7 +158,13 @@ export default defineComponent({
 						value: elapsedMins,
 						nonInteraction: true,
 					})
-					sendNotification('Sati Bell', `${elapsedMins}min passed`)
+
+					const notificationTitle = 'Sati Bell'
+					const notificationBody = [
+						elapsedMins === 1 ? '1 minute has passed.' : `${elapsedMins} minutes have passed.`,
+						'Begin again.',
+					].join(' ')
+					sendNotification(notificationTitle, notificationBody)
 
 					stop()
 					start()
