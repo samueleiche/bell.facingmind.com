@@ -29,7 +29,7 @@ import { store } from '@/support/store'
 import { cacheAudio, loadAudio } from '@/support/audio'
 import defaultBowlUrl from '@/assets/large-bowl-1.mp3'
 import { trackEvent } from '@/support/analytics'
-import { timerOptions } from '@/support/settings'
+import { timerOptions } from '@/support/timerOptions'
 import { msToMins } from '@/support/utils'
 import { updateThemeColorMeta } from '@/support/dom'
 

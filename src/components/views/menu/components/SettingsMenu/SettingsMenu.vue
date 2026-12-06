@@ -1,5 +1,5 @@
 <template>
-	<SettingsDrawer v-model:active="isActive">
+	<SettingsPanel v-model:active="isActive">
 		<SettingsItem
 			label="Opening bell"
 			description="Ring the bell once when the timer begins."
@@ -38,7 +38,7 @@
 			actionLabel="Install"
 			@click="promptInstall"
 		/>
-	</SettingsDrawer>
+	</SettingsPanel>
 </template>
 
 <script lang="ts" setup>
@@ -50,7 +50,7 @@ import { isMobile, minsToMs, msToMins } from '@/support/utils'
 
 import { useInstallPrompt } from '@/composables/global/useInstallPrompt'
 
-import SettingsDrawer from './components/SettingsDrawer.vue'
+import SettingsPanel from './components/SettingsPanel.vue'
 import SettingsItem from './components/SettingsItem.vue'
 
 const isActive = defineModel<boolean>('active', { required: true })

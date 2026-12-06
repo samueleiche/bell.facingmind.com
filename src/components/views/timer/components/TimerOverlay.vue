@@ -27,7 +27,7 @@ import { defineComponent, computed } from 'vue'
 
 import { store } from '@/support/store'
 import { trackEvent } from '@/support/analytics'
-import { timerOptions } from '@/support/settings'
+import { timerOptions } from '@/support/timerOptions'
 import { msToMins } from '@/support/utils'
 
 import { useOverlay, OverlayName } from '@/composables/global/useOverlay'

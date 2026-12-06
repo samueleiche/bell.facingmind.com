@@ -1,26 +1,26 @@
 <template>
-	<Transition name="settings-drawer" :duration="{ enter: 350, leave: 180 }" @afterLeave="onAfterLeave">
-		<div v-if="isActive" class="settings-drawer" @keydown.esc="close">
-			<div class="settings-drawer-backdrop" @click="close" />
+	<Transition name="settings-panel" :duration="{ enter: 350, leave: 180 }" @afterLeave="onAfterLeave">
+		<div v-if="isActive" class="settings-panel" @keydown.esc="close">
+			<div class="settings-panel-backdrop" @click="close" />
 
 			<div
-				ref="panel"
-				:class="['settings-drawer-panel', { 'settings-drawer-panel-dragging': isDragging }]"
-				:style="panelStyle"
+				ref="sheet"
+				:class="['settings-panel-sheet', { 'settings-panel-sheet-dragging': isDragging }]"
+				:style="sheetStyle"
 				tabindex="-1"
 			>
 				<div
-					class="settings-drawer-header"
+					class="settings-panel-header"
 					@pointerdown="onPointerDown"
 					@pointermove="onPointerMove"
 					@pointerup="onPointerUp"
 					@pointercancel="onPointerUp"
 				>
-					<div class="settings-drawer-handle" />
-					<div class="settings-drawer-title">Settings</div>
+					<div class="settings-panel-handle" />
+					<div class="settings-panel-title">Settings</div>
 				</div>
 
-				<div class="settings-drawer-content">
+				<div class="settings-panel-content">
 					<slot />
 				</div>
 			</div>
@@ -36,14 +36,14 @@ const DRAG_CLOSE_DISTANCE_PX = 80
 
 const isActive = defineModel<boolean>('active', { required: true })
 
-const panelRef = useTemplateRef('panel')
+const sheetRef = useTemplateRef('sheet')
 const isDragging = ref(false)
 const dragOffset = ref(0)
 
 let dragStartY = 0
 let returnFocusElement: HTMLElement | null = null
 
-const panelStyle = computed(() => {
+const sheetStyle = computed(() => {
 	return dragOffset.value ? { transform: `translateY(${toPx(dragOffset.value)})` } : undefined
 })
 
@@ -51,8 +51,8 @@ watch(isActive, async (value) => {
 	if (value) {
 		returnFocusElement = document.activeElement as HTMLElement | null
 		await nextTick()
-		// The panel starts off-screen, and a focus with scroll pulls it into view before the slide.
-		panelRef.value?.focus({ preventScroll: true })
+		// The sheet starts off-screen, and a focus with scroll pulls it into view before the slide.
+		sheetRef.value?.focus({ preventScroll: true })
 	} else {
 		returnFocusElement?.focus()
 		returnFocusElement = null
@@ -99,13 +99,13 @@ function onAfterLeave() {
 </script>
 
 <style lang="scss" scoped>
-.settings-drawer {
+.settings-panel {
 	position: absolute;
 	inset: 0;
 	z-index: 2;
 }
 
-.settings-drawer-backdrop {
+.settings-panel-backdrop {
 	position: absolute;
 	inset: 0;
 
@@ -115,7 +115,7 @@ function onAfterLeave() {
 	}
 }
 
-.settings-drawer-panel {
+.settings-panel-sheet {
 	position: absolute;
 	display: flex;
 	flex-direction: column;
@@ -153,11 +153,11 @@ function onAfterLeave() {
 	}
 }
 
-.settings-drawer-panel-dragging {
+.settings-panel-sheet-dragging {
 	transition: none;
 }
 
-.settings-drawer-header {
+.settings-panel-header {
 	flex-shrink: 0;
 	padding: 16px 20px 4px;
 	user-select: none;
@@ -168,7 +168,7 @@ function onAfterLeave() {
 	}
 }
 
-.settings-drawer-handle {
+.settings-panel-handle {
 	width: 36px;
 	height: 4px;
 	margin: 0 auto 12px;
@@ -180,33 +180,33 @@ function onAfterLeave() {
 	}
 }
 
-.settings-drawer-title {
+.settings-panel-title {
 	font-size: 12px;
 	font-weight: 700;
 	text-transform: uppercase;
 	opacity: 0.6;
 }
 
-.settings-drawer-content {
+.settings-panel-content {
 	padding: 0 8px 8px;
 	overflow-y: auto;
 }
 
-.settings-drawer-leave-active {
-	.settings-drawer-backdrop,
-	.settings-drawer-panel {
+.settings-panel-leave-active {
+	.settings-panel-backdrop,
+	.settings-panel-sheet {
 		transition-duration: 180ms;
 		transition-timing-function: var(--ease-out-cubic);
 	}
 }
 
-.settings-drawer-enter-from,
-.settings-drawer-leave-to {
-	.settings-drawer-backdrop {
+.settings-panel-enter-from,
+.settings-panel-leave-to {
+	.settings-panel-backdrop {
 		opacity: 0;
 	}
 
-	.settings-drawer-panel {
+	.settings-panel-sheet {
 		.app-layout--mobile & {
 			// Overrides the inline transform of a drag.
 			transform: translateY(100%) !important;
