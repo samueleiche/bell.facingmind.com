@@ -184,10 +184,6 @@ function onClick(event: MouseEvent) {
 	background-color: white;
 	box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
 	transition: transform 200ms var(--ease-out-cubic);
-
-	.app-layout--reduced-motion & {
-		transition: none;
-	}
 }
 
 .settings-item-value {
