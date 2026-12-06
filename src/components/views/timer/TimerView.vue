@@ -156,14 +156,21 @@ export default defineComponent({
 
 					playAudio(audio.defaultBowl)
 
+					const isPauseNext = !isPause && pauseDuration.value > 0
+
+					let bellLabel = 'Bell (round end)'
+					if (isPause) {
+						bellLabel = 'Bell (pause end)'
+					} else if (isPauseNext) {
+						bellLabel = 'Bell (pause start)'
+					}
+
 					trackEvent('audio_play', {
 						category: 'Timer',
-						label: isPause ? 'Sound (pause end)' : 'Sound',
-						value: elapsedMins,
+						label: bellLabel,
+						value: msToMins(roundDuration.value),
 						nonInteraction: true,
 					})
-
-					const isPauseNext = !isPause && pauseDuration.value > 0
 
 					sendNotification(
 						'Sati Bell',
@@ -192,7 +199,7 @@ export default defineComponent({
 
 						trackEvent('audio_play', {
 							category: 'Timer',
-							label: 'Sound (initial)',
+							label: 'Bell (opening)',
 							value: msToMins(roundDuration.value),
 							nonInteraction: true,
 						})
