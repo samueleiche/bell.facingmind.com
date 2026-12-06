@@ -3,41 +3,59 @@
 		<SettingsItem
 			label="Opening bell"
 			description="Ring the bell once when the timer begins."
-			:checked="isOpeningBellEnabled"
 			@click="toggleOpeningBell"
-		/>
+		>
+			<template #append>
+				<ControlSwitch :checked="isOpeningBellEnabled" />
+			</template>
+		</SettingsItem>
+
 		<SettingsItem
-			type="range"
 			label="Pause bell"
 			description="End each round with a pause. The pause is part of the round time."
-			:max="5"
-			:value="pauseMins"
-			:valueLabel="pauseLabel"
 			:hint="pauseHint"
-			@update:value="onPauseDurationUpdate"
-		/>
+		>
+			<template #append>
+				<ControlRange
+					:max="5"
+					:value="pauseMins"
+					:valueLabel="pauseLabel"
+					@update:value="onPauseDurationUpdate"
+				/>
+			</template>
+		</SettingsItem>
+
 		<SettingsItem
 			label="Reduce motion"
 			description="Replace animations with simple fades."
-			:checked="isReducedMotionMode"
 			@click="toggleReducedMotionMode"
-		/>
+		>
+			<template #append>
+				<ControlSwitch :checked="isReducedMotionMode" />
+			</template>
+		</SettingsItem>
+
 		<SettingsItem
 			v-if="canAskNotificationPermission"
-			type="action"
 			label="Desktop notifications"
 			description="Show a silent notification at each bell."
-			actionLabel="Ask"
 			@click="askNotificationPermission"
-		/>
+		>
+			<template #append>
+				<ControlButton label="Ask" />
+			</template>
+		</SettingsItem>
+
 		<SettingsItem
 			v-if="canInstall"
-			type="action"
 			label="Install"
 			description="Add it to your home screen or desktop."
-			actionLabel="Install"
 			@click="promptInstall"
-		/>
+		>
+			<template #append>
+				<ControlButton label="Install" />
+			</template>
+		</SettingsItem>
 	</SettingsPanel>
 </template>
 
@@ -52,6 +70,9 @@ import { useInstallPrompt } from '@/composables/global/useInstallPrompt'
 
 import SettingsPanel from './components/SettingsPanel.vue'
 import SettingsItem from './components/SettingsItem.vue'
+import ControlButton from './components/ControlButton.vue'
+import ControlRange from './components/ControlRange.vue'
+import ControlSwitch from './components/ControlSwitch.vue'
 
 const isActive = defineModel<boolean>('active', { required: true })
 
