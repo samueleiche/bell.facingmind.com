@@ -61,6 +61,11 @@ defineProps<{
 	.app-layout:not(.app-layout--mobile) &:active {
 		background-color: rgb(72 64 46 / 8%);
 	}
+
+	.app-layout--mobile &:active {
+		background-color: rgb(72 64 46 / 8%);
+		transition-duration: 0s; // Show at once, because a tap is short.
+	}
 }
 
 .settings-item-text {
