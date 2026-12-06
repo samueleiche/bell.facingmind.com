@@ -3,7 +3,7 @@
 		:is="type === 'range' ? 'label' : 'button'"
 		:type="type === 'range' ? undefined : 'button'"
 		:class="['settings-item', { 'settings-item-pressable': type !== 'range' }]"
-		@click="onClick"
+		@click="$emit('click', $event)"
 	>
 		<div class="settings-item-text">
 			<div class="settings-item-label">
@@ -36,9 +36,9 @@
 				v-model.number="value"
 				class="settings-item-range"
 				type="range"
-				:min="min"
+				min="0"
 				:max="max"
-				:step="step"
+				step="1"
 				:style="rangeStyle"
 			/>
 		</template>
@@ -48,12 +48,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 
-const {
-	type = 'switch',
-	min = 0,
-	max = 5,
-	step = 1,
-} = defineProps<{
+const { type = 'switch', max = 1 } = defineProps<{
 	type?: 'switch' | 'action' | 'range'
 	label: string
 	description: string
@@ -62,15 +57,13 @@ const {
 	checked?: boolean
 	// For the action type.
 	actionLabel?: string
-	// For the range type.
-	min?: number
+	// For the range type. The range goes from 0 to max in steps of 1.
 	max?: number
-	step?: number
 	// Replaces the number that shows next to the label.
 	valueLabel?: string
 }>()
 
-const emit = defineEmits<{
+defineEmits<{
 	click: [event: MouseEvent]
 }>()
 
@@ -79,16 +72,10 @@ const value = defineModel<number>('value', { default: 0 })
 
 const rangeStyle = computed(() => {
 	return {
-		'--range-progress': (value.value - min) / (max - min),
-		'--range-steps': (max - min) / step,
+		'--range-progress': value.value / max,
+		'--range-steps': max,
 	}
 })
-
-function onClick(event: MouseEvent) {
-	if (type !== 'range') {
-		emit('click', event)
-	}
-}
 </script>
 
 <style lang="scss" scoped>
@@ -113,12 +100,12 @@ function onClick(event: MouseEvent) {
 }
 
 .settings-item-pressable {
-	&:active {
-		background-color: rgb(72 64 46 / 8%);
-	}
-
 	.app-layout:not(.app-layout--mobile) &:hover {
 		background-color: rgb(72 64 46 / 5%);
+	}
+
+	.app-layout:not(.app-layout--mobile) &:active {
+		background-color: rgb(72 64 46 / 8%);
 	}
 }
 
@@ -203,13 +190,15 @@ $range-track-height: 6px;
 	$travel: calc(100% - #{$range-thumb-size});
 	$fill: calc(#{$range-thumb-size} / 2 + var(--range-progress) * #{$travel});
 	$step-width: calc(#{$travel} / var(--range-steps));
+	$tick-color: rgb(72 64 46 / 40%);
+	$track-color: rgb(72 64 46 / 22%);
 
 	height: $range-track-height;
 	border-radius: $range-track-height * 0.5;
 	background:
-		radial-gradient(circle at #{$range-thumb-size * 0.5} 50%, rgb(72 64 46 / 40%) 1.5px, transparent 2px) 0 0 /
+		radial-gradient(circle at #{$range-thumb-size * 0.5} 50%, #{$tick-color} 1.5px, transparent 2px) 0 0 /
 			#{$step-width} 100% repeat-x,
-		linear-gradient(to right, var(--secondary-light) #{$fill}, rgb(72 64 46 / 22%) #{$fill});
+		linear-gradient(to right, var(--secondary-light) #{$fill}, #{$track-color} #{$fill});
 }
 
 @mixin range-thumb {

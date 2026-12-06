@@ -28,6 +28,7 @@ import { defineComponent, computed } from 'vue'
 import { store } from '@/support/store'
 import { trackEvent } from '@/support/analytics'
 import { timerOptions } from '@/support/settings'
+import { msToMins } from '@/support/utils'
 
 import { useOverlay, OverlayName } from '@/composables/global/useOverlay'
 import { useViewController } from '@/composables/global/useViewController/useViewController'
@@ -50,14 +51,14 @@ export default defineComponent({
 			const pauseDuration = getPauseDuration()
 
 			if (pauseDuration) {
-				return `${(roundDuration - pauseDuration) / (60 * 1000)} min`
+				return `${msToMins(roundDuration - pauseDuration)} min`
 			}
 
 			return timerOptions.find((o) => o.id === roundDuration)?.text || ''
 		})
 
 		const pauseLabel = computed(() => {
-			const pauseMins = getPauseDuration() / (60 * 1000)
+			const pauseMins = msToMins(getPauseDuration())
 			return pauseMins ? `+ ${pauseMins} min pause` : ''
 		})
 

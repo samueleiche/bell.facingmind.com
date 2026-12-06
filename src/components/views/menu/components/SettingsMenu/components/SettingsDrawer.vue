@@ -99,9 +99,6 @@ function onAfterLeave() {
 </script>
 
 <style lang="scss" scoped>
-$mobile: 'max-width: 767px';
-$desktop: 'min-width: 768px';
-
 .settings-drawer {
 	position: absolute;
 	inset: 0;
@@ -112,7 +109,7 @@ $desktop: 'min-width: 768px';
 	position: absolute;
 	inset: 0;
 
-	@media ($mobile) {
+	.app-layout--mobile & {
 		background-color: rgb(0 0 0 / 35%);
 		transition: opacity 300ms var(--ease-out-cubic);
 	}
@@ -131,7 +128,7 @@ $desktop: 'min-width: 768px';
 		outline: none;
 	}
 
-	@media ($mobile) {
+	.app-layout--mobile & {
 		right: 0;
 		bottom: 0;
 		left: 0;
@@ -141,7 +138,7 @@ $desktop: 'min-width: 768px';
 		box-shadow: 0 -8px 24px rgb(0 0 0 / 12%);
 	}
 
-	@media ($desktop) {
+	.app-layout:not(.app-layout--mobile) & {
 		right: 0;
 		bottom: 44px;
 		left: 0;
@@ -165,7 +162,7 @@ $desktop: 'min-width: 768px';
 	padding: 16px 20px 4px;
 	user-select: none;
 
-	@media ($mobile) {
+	.app-layout--mobile & {
 		padding-top: 8px;
 		touch-action: none;
 	}
@@ -178,7 +175,7 @@ $desktop: 'min-width: 768px';
 	border-radius: 2px;
 	background-color: rgb(72 64 46 / 25%);
 
-	@media ($desktop) {
+	.app-layout:not(.app-layout--mobile) & {
 		display: none;
 	}
 }
@@ -210,12 +207,12 @@ $desktop: 'min-width: 768px';
 	}
 
 	.settings-drawer-panel {
-		@media ($mobile) {
+		.app-layout--mobile & {
 			// Overrides the inline transform of a drag.
 			transform: translateY(100%) !important;
 		}
 
-		@media ($desktop) {
+		.app-layout:not(.app-layout--mobile) & {
 			transform: translateY(8px);
 			opacity: 0;
 		}

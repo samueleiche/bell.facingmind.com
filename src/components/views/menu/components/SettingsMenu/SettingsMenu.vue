@@ -46,9 +46,9 @@ import { computed, ref } from 'vue'
 
 import { store } from '@/support/store'
 import { getNotificationPermission, requestNotificationPermission } from '@/support/notification'
-import { isMobile } from '@/support/utils'
+import { isMobile, minsToMs, msToMins } from '@/support/utils'
 
-import { useInstallPrompt } from './composables/useInstallPrompt'
+import { useInstallPrompt } from '@/composables/global/useInstallPrompt'
 
 import SettingsDrawer from './components/SettingsDrawer.vue'
 import SettingsItem from './components/SettingsItem.vue'
@@ -59,7 +59,7 @@ const { canInstall, promptInstall } = useInstallPrompt()
 
 const isReducedMotionMode = computed(() => store.state.reducedMotion)
 const isOpeningBellEnabled = computed(() => store.state.openingBell)
-const pauseMins = computed(() => store.state.pauseDuration / (60 * 1000))
+const pauseMins = computed(() => msToMins(store.state.pauseDuration))
 const pauseHint = computed(() => {
 	return pauseMins.value ? `Off for rounds of ${pauseMins.value} min or shorter.` : undefined
 })
@@ -82,6 +82,6 @@ function toggleOpeningBell() {
 }
 
 function onPauseDurationUpdate(mins: number) {
-	store.actions.setPauseDuration(mins * 60 * 1000)
+	store.actions.setPauseDuration(minsToMs(mins))
 }
 </script>

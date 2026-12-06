@@ -17,7 +17,7 @@ import { onMounted, onBeforeUnmount, watchPostEffect, ref, computed, defineCompo
 
 import { store } from '@/support/store'
 import { audio, playAudio, pauseAudio } from '@/support/audio'
-import { easeInOutQuint, toPx, m2PI, mPI2 } from '@/support/utils'
+import { easeInOutQuint, toPx, m2PI, mPI2, msToMins } from '@/support/utils'
 import { trackEvent, trackView } from '@/support/analytics'
 import { requestWakeLock, releaseWakeLock } from '@/support/wakeLock'
 import { sendNotification } from '@/support/notification'
@@ -151,7 +151,7 @@ export default defineComponent({
 				drawPoint({ circle, angle: endAngle, ctx })
 
 				if (elapsed >= phaseDuration) {
-					const elapsedMins = phaseDuration / (60 * 1000)
+					const elapsedMins = msToMins(phaseDuration)
 
 					playAudio(audio.defaultBowl)
 
@@ -192,7 +192,7 @@ export default defineComponent({
 						trackEvent('audio_play', {
 							category: 'Timer',
 							label: 'Sound (initial)',
-							value: roundDuration.value / (60 * 1000),
+							value: msToMins(roundDuration.value),
 							nonInteraction: true,
 						})
 					}

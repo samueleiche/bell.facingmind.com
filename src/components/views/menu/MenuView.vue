@@ -30,6 +30,7 @@ import { cacheAudio, loadAudio } from '@/support/audio'
 import defaultBowlUrl from '@/assets/large-bowl-1.mp3'
 import { trackEvent } from '@/support/analytics'
 import { timerOptions } from '@/support/settings'
+import { msToMins } from '@/support/utils'
 import { updateThemeColorMeta } from '@/support/dom'
 
 import { useViewController } from '@/composables/global/useViewController/useViewController'
@@ -65,7 +66,7 @@ function onSelect(id: number, event: PointerEvent) {
 	trackEvent('select', {
 		category: 'Menu',
 		label: timerOptions.find((option) => option.id === id)?.text,
-		value: id / (60 * 1000),
+		value: msToMins(id),
 	})
 
 	store.actions.setRoundDuration(id)
