@@ -3,6 +3,7 @@
 		<SettingsItem
 			label="Opening bell"
 			description="Ring the bell once when the timer begins."
+			role="switch"
 			@click="toggleOpeningBell"
 		>
 			<template #append>
@@ -16,18 +17,18 @@
 			:hint="pauseHint"
 		>
 			<template #append>
-				<ControlRange
-					:max="5"
-					:value="pauseMins"
-					:valueLabel="pauseLabel"
-					@update:value="onPauseDurationUpdate"
-				/>
+				<ControlRange :max="5" :value="pauseMins" @update:value="onPauseDurationUpdate">
+					<template #value>
+						{{ pauseLabel }}
+					</template>
+				</ControlRange>
 			</template>
 		</SettingsItem>
 
 		<SettingsItem
 			label="Reduce motion"
 			description="Replace animations with simple fades."
+			role="switch"
 			@click="toggleReducedMotionMode"
 		>
 			<template #append>

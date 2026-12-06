@@ -1,27 +1,38 @@
 <template>
 	<div class="control-range-value">
-		{{ valueLabel ?? value }}
+		<slot name="value">{{ value }}</slot>
 	</div>
 
-	<input v-model.number="value" class="control-range" type="range" min="0" :max="max" step="1" :style="rangeStyle" />
+	<input
+		v-model.number="value"
+		class="control-range"
+		type="range"
+		:min="min"
+		:max="max"
+		:step="step"
+		:style="rangeStyle"
+	/>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
 
-const { max } = defineProps<{
-	// The range goes from 0 to max in steps of 1.
+const {
+	max,
+	min = 0,
+	step = 1,
+} = defineProps<{
 	max: number
-	// Replaces the number that shows next to the label.
-	valueLabel?: string
+	min?: number
+	step?: number
 }>()
 
 const value = defineModel<number>('value', { required: true })
 
 const rangeStyle = computed(() => {
 	return {
-		'--range-progress': value.value / max,
-		'--range-steps': max,
+		'--range-progress': (value.value - min) / (max - min),
+		'--range-steps': (max - min) / step,
 	}
 })
 </script>

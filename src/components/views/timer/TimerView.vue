@@ -36,6 +36,7 @@ import CountDownOverlay from './components/CountDownOverlay.vue'
 
 import { drawCircle, drawPoint, drawBackground } from './utils/canvas'
 import { getPauseDuration } from './utils/pause'
+import { getNotificationBody } from './utils/notification'
 import {
 	MIN_VISIBLE_PROGRESS,
 	TRANSITION_IN_MS,
@@ -162,18 +163,18 @@ export default defineComponent({
 						nonInteraction: true,
 					})
 
-					if (isPause) {
-						isPause = false
-					} else {
-						const notificationTitle = 'Sati Bell'
-						const notificationBody = [
-							elapsedMins === 1 ? '1 minute has passed.' : `${elapsedMins} minutes have passed.`,
-							'Begin again.',
-						].join(' ')
-						sendNotification(notificationTitle, notificationBody)
+					const isPauseNext = !isPause && pauseDuration.value > 0
 
-						isPause = pauseDuration.value > 0
-					}
+					sendNotification(
+						'Sati Bell',
+						getNotificationBody({
+							isPauseEnd: isPause,
+							elapsedMins,
+							nextPauseMins: isPauseNext ? msToMins(pauseDuration.value) : 0,
+						}),
+					)
+
+					isPause = isPauseNext
 
 					stop()
 					start()

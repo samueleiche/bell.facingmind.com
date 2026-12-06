@@ -3,7 +3,6 @@ import { computed, shallowRef } from 'vue'
 const deferredPrompt = shallowRef<BeforeInstallPromptEvent | null>(null)
 const canInstall = computed(() => !!deferredPrompt.value)
 
-// The browser sends the event one time for each page load, so the listener and the event stay for the life of the app.
 window.addEventListener('beforeinstallprompt', (event) => {
 	event.preventDefault()
 	deferredPrompt.value = event
