@@ -27,7 +27,7 @@
 
 		<SettingsItem
 			label="Reduce motion"
-			description="Replace animations with simple fades."
+			description="Show less movement on screen."
 			role="switch"
 			@click="toggleReducedMotionMode"
 		>

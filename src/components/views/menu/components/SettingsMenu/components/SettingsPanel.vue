@@ -1,5 +1,5 @@
 <template>
-	<Transition name="settings-panel" :duration="{ enter: 350, leave: 180 }" @afterLeave="onAfterLeave">
+	<Transition name="settings-panel" :duration="transitionDuration" @afterLeave="onAfterLeave">
 		<div v-if="isActive" class="settings-panel" @keydown.esc="close">
 			<div class="settings-panel-backdrop" @click="close" />
 
@@ -30,9 +30,11 @@
 
 <script lang="ts" setup>
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { store } from '@/support/store'
 import { isMobile, toPx } from '@/support/utils'
 
 const DRAG_CLOSE_DISTANCE_PX = 80
+const REDUCED_MOTION_DURATION_MS = 120
 
 const isActive = defineModel<boolean>('active', { required: true })
 
@@ -42,6 +44,12 @@ const dragOffset = ref(0)
 
 let dragStartY = 0
 let returnFocusElement: HTMLElement | null = null
+
+const transitionDuration = computed(() => {
+	return store.state.reducedMotion
+		? { enter: REDUCED_MOTION_DURATION_MS, leave: REDUCED_MOTION_DURATION_MS }
+		: { enter: 350, leave: 180 }
+})
 
 const sheetStyle = computed(() => {
 	return dragOffset.value ? { transform: `translateY(${toPx(dragOffset.value)})` } : undefined
@@ -216,11 +224,13 @@ function onAfterLeave() {
 			transform: translateY(8px);
 			opacity: 0;
 		}
+	}
+}
 
-		.app-layout--reduced-motion & {
-			transform: none !important;
-			opacity: 0;
-		}
+.app-layout--reduced-motion {
+	.settings-panel-backdrop,
+	.settings-panel-sheet:not(.settings-panel-sheet-dragging) {
+		transition-duration: v-bind("REDUCED_MOTION_DURATION_MS + 'ms'");
 	}
 }
 </style>
