@@ -7,7 +7,6 @@ const prefersReducedMotionCache = storage.fetch('reducedMotion')
 const roundDurationCache = Number(storage.fetch('roundDuration')) || undefined
 const backgroundIdCache = Number(storage.fetch('backgroundId')) || undefined
 const startWithSoundCache = storage.fetch('startWithSound')
-const breathGuideCache = storage.fetch('breathGuide')
 const pauseDurationCache = Number(storage.fetch('pauseDuration')) || 0
 
 const state = reactive({
@@ -15,7 +14,6 @@ const state = reactive({
 	timerElapsed: 0,
 	reducedMotion: prefersReducedMotionCache ? prefersReducedMotionCache === 'true' : prefersReducedMotion,
 	startWithSound: startWithSoundCache ? startWithSoundCache === 'true' : true,
-	breathGuide: breathGuideCache === 'true',
 	pauseDuration: pauseDurationCache,
 	backgroundId: backgroundIdCache || 1,
 })
@@ -35,10 +33,6 @@ const actions = {
 	toggleStartWithSound() {
 		state.startWithSound = !state.startWithSound
 		storage.store('startWithSound', String(state.startWithSound))
-	},
-	toggleBreathGuide() {
-		state.breathGuide = !state.breathGuide
-		storage.store('breathGuide', String(state.breathGuide))
 	},
 	setPauseDuration(value: number) {
 		state.pauseDuration = value

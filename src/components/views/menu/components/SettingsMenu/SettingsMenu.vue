@@ -17,12 +17,6 @@
 			@update:value="onPauseDurationUpdate"
 		/>
 		<SettingsItem
-			label="Breath guide"
-			description="Guide one slow, deep breath after each bell."
-			:checked="isBreathGuideEnabled"
-			@click="toggleBreathGuide"
-		/>
-		<SettingsItem
 			label="Reduce motion"
 			description="Replace animations with simple fades."
 			:checked="isReducedMotionMode"
@@ -65,7 +59,6 @@ const { canInstall, promptInstall } = useInstallPrompt()
 
 const isReducedMotionMode = computed(() => store.state.reducedMotion)
 const isStartSoundEnabled = computed(() => store.state.startWithSound)
-const isBreathGuideEnabled = computed(() => store.state.breathGuide)
 const pauseMins = computed(() => store.state.pauseDuration / (60 * 1000))
 const pauseHint = computed(() => {
 	return pauseMins.value ? `Off for rounds of ${pauseMins.value} min or shorter.` : undefined
@@ -86,10 +79,6 @@ function toggleReducedMotionMode() {
 
 function toggleStartWithSound() {
 	store.actions.toggleStartWithSound()
-}
-
-function toggleBreathGuide() {
-	store.actions.toggleBreathGuide()
 }
 
 function onPauseDurationUpdate(mins: number) {
