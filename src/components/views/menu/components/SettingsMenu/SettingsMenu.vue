@@ -7,6 +7,16 @@
 			@click="toggleStartWithSound"
 		/>
 		<SettingsItem
+			type="range"
+			label="Timed pause"
+			description="End each round with a pause, with a bell at both ends."
+			:max="5"
+			:value="pauseMins"
+			:valueLabel="pauseLabel"
+			:hint="pauseHint"
+			@update:value="onPauseDurationUpdate"
+		/>
+		<SettingsItem
 			label="Breath guide"
 			description="Guide one slow, deep breath after each bell."
 			:checked="isBreathGuideEnabled"
@@ -56,6 +66,11 @@ const { canInstall, promptInstall } = useInstallPrompt()
 const isReducedMotionMode = computed(() => store.state.reducedMotion)
 const isStartSoundEnabled = computed(() => store.state.startWithSound)
 const isBreathGuideEnabled = computed(() => store.state.breathGuide)
+const pauseMins = computed(() => store.state.pauseDuration / (60 * 1000))
+const pauseHint = computed(() => {
+	return pauseMins.value ? `Off for rounds of ${pauseMins.value} min or shorter.` : undefined
+})
+const pauseLabel = computed(() => (pauseMins.value ? `${pauseMins.value} min` : 'Off'))
 
 const canAskNotificationPermission = ref(!isMobile() && !!getNotificationPermission().default)
 
@@ -75,5 +90,9 @@ function toggleStartWithSound() {
 
 function toggleBreathGuide() {
 	store.actions.toggleBreathGuide()
+}
+
+function onPauseDurationUpdate(mins: number) {
+	store.actions.setPauseDuration(mins * 60 * 1000)
 }
 </script>

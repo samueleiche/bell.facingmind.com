@@ -7,7 +7,7 @@
 			<img class="sound-image" src="../../../assets/large-bowl.webp" alt="" />
 		</div>
 
-		<LotusMenu :options="timerOptions" :modelValue="timerInterval" @update:modelValue="onSelect" />
+		<LotusMenu :options="timerOptions" :modelValue="roundDuration" @update:modelValue="onSelect" />
 
 		<div class="footer">
 			<FooterButton label="Settings" @click="openSettingsMenu" />
@@ -49,7 +49,7 @@ cacheAudio([defaultBowlUrl])
 const { transitionToView, AppView } = useViewController()
 const isSettingsMenuActive = ref(false)
 const appVersion = import.meta.env.VITE_APP_VERSION
-const timerInterval = computed(() => store.state.timerInterval)
+const roundDuration = computed(() => store.state.roundDuration)
 
 function openSettingsMenu() {
 	isSettingsMenuActive.value = true
@@ -68,7 +68,7 @@ function onSelect(id: number, event: PointerEvent) {
 		value: id / (60 * 1000),
 	})
 
-	store.actions.setTimerInterval(id)
+	store.actions.setRoundDuration(id)
 
 	loadAudio({
 		defaultBowl: defaultBowlUrl,

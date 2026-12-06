@@ -1,9 +1,14 @@
 <template>
 	<AppOverlay class="timer-overlay">
 		<div class="timer-overlay-content" @click="close">
-			<div class="active-interval">
-				<div class="active-interval-label">Repeat</div>
-				<div class="active-interval-duration">{{ activeIntervalDuration }}</div>
+			<div class="active-round">
+				<div class="active-round-label">Repeat</div>
+				<div class="active-round-duration">
+					{{ roundLabel }}
+					<span v-if="pauseLabel" class="active-round-pause">
+						{{ pauseLabel }}
+					</span>
+				</div>
 			</div>
 
 			<div class="total-elapsed-time">
@@ -29,6 +34,8 @@ import { useViewController } from '@/composables/global/useViewController/useVie
 
 import AppOverlay from '@/components/app/AppOverlay.vue'
 
+import { getPauseDuration } from '../utils/pause'
+
 export default defineComponent({
 	components: {
 		AppOverlay,
@@ -37,9 +44,21 @@ export default defineComponent({
 		const { transitionToView, AppView } = useViewController()
 		const { removeOverlay } = useOverlay()
 
-		const activeIntervalDuration = computed(() => {
-			const timerInterval = store.state.timerInterval
-			return timerOptions.find((o) => o.id === timerInterval)?.text || ''
+		// With a pause, the label shows only the part of the round before the pause.
+		const roundLabel = computed(() => {
+			const roundDuration = store.state.roundDuration
+			const pauseDuration = getPauseDuration()
+
+			if (pauseDuration) {
+				return `${(roundDuration - pauseDuration) / (60 * 1000)} min`
+			}
+
+			return timerOptions.find((o) => o.id === roundDuration)?.text || ''
+		})
+
+		const pauseLabel = computed(() => {
+			const pauseMins = getPauseDuration() / (60 * 1000)
+			return pauseMins ? `+ ${pauseMins} min pause` : ''
 		})
 
 		const totalElapsedTime = computed(() => {
@@ -63,7 +82,8 @@ export default defineComponent({
 		return {
 			stop,
 			close,
-			activeIntervalDuration,
+			roundLabel,
+			pauseLabel,
 			totalElapsedTime,
 		}
 	},
@@ -93,20 +113,24 @@ export default defineComponent({
 	font-weight: 700;
 }
 
-.active-interval {
+.active-round {
 	position: absolute;
 	transform: translate(0, -152px);
 	text-align: center;
 	font-weight: 700;
 }
 
-.active-interval-label {
+.active-round-label {
 	font-size: 12px;
 	opacity: 0.7;
 }
 
-.active-interval-duration {
+.active-round-duration {
 	font-size: 16px;
+}
+
+.active-round-pause {
+	color: rgb(187 191 189);
 }
 
 .timer-stop-button-wrapper {

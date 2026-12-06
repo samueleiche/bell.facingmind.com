@@ -13,6 +13,10 @@
 			<div class="settings-item-description">
 				{{ description }}
 			</div>
+
+			<div v-if="hint" class="settings-item-hint">
+				{{ hint }}
+			</div>
 		</div>
 
 		<div v-if="type === 'action'" class="settings-item-action">
@@ -25,7 +29,7 @@
 
 		<template v-if="type === 'range'">
 			<div class="settings-item-value">
-				{{ value }}
+				{{ valueLabel ?? value }}
 			</div>
 
 			<input
@@ -53,6 +57,7 @@ const {
 	type?: 'switch' | 'action' | 'range'
 	label: string
 	description: string
+	hint?: string
 	// For the switch type.
 	checked?: boolean
 	// For the action type.
@@ -61,6 +66,8 @@ const {
 	min?: number
 	max?: number
 	step?: number
+	// Replaces the number that shows next to the label.
+	valueLabel?: string
 }>()
 
 const emit = defineEmits<{
@@ -133,6 +140,13 @@ function onClick(event: MouseEvent) {
 	opacity: 0.7;
 }
 
+.settings-item-hint {
+	margin-top: 4px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
 .settings-item-action {
 	flex-shrink: 0;
 	min-width: 76px;
@@ -178,7 +192,7 @@ function onClick(event: MouseEvent) {
 
 .settings-item-value {
 	flex-shrink: 0;
-	min-width: 24px;
+	min-width: 44px;
 	text-align: right;
 	font-size: 15px;
 	font-weight: 700;
@@ -197,8 +211,8 @@ $range-track-height: 6px;
 	height: $range-track-height;
 	border-radius: $range-track-height * 0.5;
 	background:
-		radial-gradient(circle, rgb(72 64 46 / 40%) 1.5px, transparent 2px)
-			calc(#{$range-thumb-size} / 2 - #{$step-width} / 2) 0 / #{$step-width} 100% repeat-x,
+		radial-gradient(circle at #{$range-thumb-size * 0.5} 50%, rgb(72 64 46 / 40%) 1.5px, transparent 2px) 0 0 /
+			#{$step-width} 100% repeat-x,
 		linear-gradient(to right, var(--secondary-light) #{$fill}, rgb(72 64 46 / 22%) #{$fill});
 }
 

@@ -4,6 +4,7 @@ export const REWIND_DURATION_MS = 2000
 export const BREATH_DURATION_MS = 16000
 
 export const CIRCLE_COLOR = 'rgb(249, 249, 249)'
+export const PAUSE_CIRCLE_COLOR = 'rgb(187, 191, 189)'
 export const CIRCLE_BACKGROUND_COLOR = 'rgb(42, 55, 49)'
 
 export const backgroundImage = new Image()

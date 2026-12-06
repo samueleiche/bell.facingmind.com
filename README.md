@@ -14,7 +14,7 @@
 
 <!-- about:start -->
 
-Sati Bell rings a singing bowl at an interval you choose, over and over, until you stop it. Each time it sounds, it is an invitation to pause, breathe and come back to where you are.
+Sati Bell rings a singing bowl in rounds of a length you choose, over and over, until you stop it. Each time it sounds, it is an invitation to pause, breathe and come back to where you are.
 
 That is the whole app. The rest of this page is about why something so small is worth doing.
 
@@ -51,7 +51,7 @@ A simple plan:
 
 That is all there is to it, and it takes less than a minute.
 
-**A word of warning.** After a while the mind learns to bargain: _just this once I’ll keep working._ A few weeks later you no longer hear the bell at all. This happens to everyone, and it is not a failure. You can renew the intention to stop at any time. If the bell has become background noise, choose a longer interval, or use it for one part of the day only, and start again from there.
+**A word of warning.** After a while the mind learns to bargain: _just this once I’ll keep working._ A few weeks later you no longer hear the bell at all. This happens to everyone, and it is not a failure. You can renew the intention to stop at any time. If the bell has become background noise, choose a longer round, or use it for one part of the day only, and start again from there.
 
 Start small for the same reason. Get used to the routine first, then increase gradually.
 
@@ -69,7 +69,7 @@ It also helps to remember what is being trained. Most of the quality of our expe
 
 #### Through the day
 
-Set a longer interval, 20, 30 or 60 minutes, and leave it running while you work, study, cook or teach. Meditation teachers advise checking for tension throughout the day. The bell is there to support you in remembering to do it. Teachers also advise treating idle moments, in a queue or at a bus stop, as time for practice rather than time lost. The bell can’t follow you everywhere, but the habit it builds can.
+Set a longer round, 20, 30 or 60 minutes, and leave it running while you work, study, cook or teach. Meditation teachers advise checking for tension throughout the day. The bell is there to support you in remembering to do it. Teachers also advise treating idle moments, in a queue or at a bus stop, as time for practice rather than time lost. The bell can’t follow you everywhere, but the habit it builds can.
 
 #### For meditation
 
