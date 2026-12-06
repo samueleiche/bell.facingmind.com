@@ -103,6 +103,7 @@ You can also use it to timebox work, steep tea, remind yourself to stand up and 
 - **Installable**: Behaves like a native app once added to your home screen or desktop.
 - **Offline Access**: Works without an internet connection.
 - **Minimal Design**: Simple, focused and meaningful screens.
+- **Timed Pauses**: Optionally end each round with a pause of one to five minutes.
 
 #### Notes on usage
 
