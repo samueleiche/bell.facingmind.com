@@ -6,14 +6,14 @@ const prefersReducedMotion = isReducedMotionPreferred()
 const prefersReducedMotionCache = storage.fetch('reducedMotion')
 const roundDurationCache = Number(storage.fetch('roundDuration')) || undefined
 const backgroundIdCache = Number(storage.fetch('backgroundId')) || undefined
-const startWithSoundCache = storage.fetch('startWithSound')
+const openingBellCache = storage.fetch('openingBell')
 const pauseDurationCache = Number(storage.fetch('pauseDuration')) || 0
 
 const state = reactive({
 	roundDuration: roundDurationCache || 60000,
 	timerElapsed: 0,
 	reducedMotion: prefersReducedMotionCache ? prefersReducedMotionCache === 'true' : prefersReducedMotion,
-	startWithSound: startWithSoundCache ? startWithSoundCache === 'true' : true,
+	openingBell: openingBellCache ? openingBellCache === 'true' : true,
 	pauseDuration: pauseDurationCache,
 	backgroundId: backgroundIdCache || 1,
 })
@@ -30,9 +30,9 @@ const actions = {
 		state.reducedMotion = !state.reducedMotion
 		storage.store('reducedMotion', String(state.reducedMotion))
 	},
-	toggleStartWithSound() {
-		state.startWithSound = !state.startWithSound
-		storage.store('startWithSound', String(state.startWithSound))
+	toggleOpeningBell() {
+		state.openingBell = !state.openingBell
+		storage.store('openingBell', String(state.openingBell))
 	},
 	setPauseDuration(value: number) {
 		state.pauseDuration = value

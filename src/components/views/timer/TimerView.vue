@@ -72,7 +72,7 @@ export default defineComponent({
 
 		const canvasRef = ref<HTMLCanvasElement | null>(null)
 
-		const isStartSoundEnabled = computed(() => store.state.startWithSound)
+		const isOpeningBellEnabled = computed(() => store.state.openingBell)
 		const roundDuration = computed(() => store.state.roundDuration)
 		const pauseDuration = computed(() => getPauseDuration())
 		let timerStart = 0
@@ -186,7 +186,7 @@ export default defineComponent({
 
 			startTimer(3, async () => {
 				try {
-					if (isStartSoundEnabled.value) {
+					if (isOpeningBellEnabled.value) {
 						await playAudio(audio.defaultBowl)
 
 						trackEvent('audio_play', {

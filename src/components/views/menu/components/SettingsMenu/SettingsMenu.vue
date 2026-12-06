@@ -1,15 +1,15 @@
 <template>
 	<SettingsDrawer v-model:active="isActive">
 		<SettingsItem
-			label="Start with sound"
-			description="Ring the bell once when the timer starts."
-			:checked="isStartSoundEnabled"
-			@click="toggleStartWithSound"
+			label="Opening bell"
+			description="Ring the bell once when the timer begins."
+			:checked="isOpeningBellEnabled"
+			@click="toggleOpeningBell"
 		/>
 		<SettingsItem
 			type="range"
-			label="Timed pause"
-			description="End each round with a pause, with a bell at both ends."
+			label="Pause bell"
+			description="End each round with a pause. The pause is part of the round time."
 			:max="5"
 			:value="pauseMins"
 			:valueLabel="pauseLabel"
@@ -58,7 +58,7 @@ const isActive = defineModel<boolean>('active', { required: true })
 const { canInstall, promptInstall } = useInstallPrompt()
 
 const isReducedMotionMode = computed(() => store.state.reducedMotion)
-const isStartSoundEnabled = computed(() => store.state.startWithSound)
+const isOpeningBellEnabled = computed(() => store.state.openingBell)
 const pauseMins = computed(() => store.state.pauseDuration / (60 * 1000))
 const pauseHint = computed(() => {
 	return pauseMins.value ? `Off for rounds of ${pauseMins.value} min or shorter.` : undefined
@@ -77,8 +77,8 @@ function toggleReducedMotionMode() {
 	store.actions.toggleReducedMotion()
 }
 
-function toggleStartWithSound() {
-	store.actions.toggleStartWithSound()
+function toggleOpeningBell() {
+	store.actions.toggleOpeningBell()
 }
 
 function onPauseDurationUpdate(mins: number) {
