@@ -4,13 +4,13 @@
 			<div class="settings-panel-backdrop" @click="close" />
 
 			<div
-				ref="sheet"
 				:class="['settings-panel-sheet', { 'settings-panel-sheet-dragging': isDragging }]"
 				:style="sheetStyle"
 				tabindex="-1"
 			>
 				<div
 					class="settings-panel-header"
+					@touchstart.prevent
 					@pointerdown="onPointerDown"
 					@pointermove="onPointerMove"
 					@pointerup="onPointerUp"
@@ -29,7 +29,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { store } from '@/support/store'
 import { isMobile, toPx } from '@/support/utils'
 
@@ -38,12 +38,10 @@ const REDUCED_MOTION_DURATION_MS = 120
 
 const isActive = defineModel<boolean>('active', { required: true })
 
-const sheetRef = useTemplateRef('sheet')
 const isDragging = ref(false)
 const dragOffset = ref(0)
 
 let dragStartY = 0
-let returnFocusElement: HTMLElement | null = null
 
 const transitionDuration = computed(() => {
 	return store.state.reducedMotion
@@ -53,18 +51,6 @@ const transitionDuration = computed(() => {
 
 const sheetStyle = computed(() => {
 	return dragOffset.value ? { transform: `translateY(${toPx(dragOffset.value)})` } : undefined
-})
-
-watch(isActive, async (value) => {
-	if (value) {
-		returnFocusElement = document.activeElement as HTMLElement | null
-		await nextTick()
-		// The sheet starts off-screen, and a focus with scroll pulls it into view before the slide.
-		sheetRef.value?.focus({ preventScroll: true })
-	} else {
-		returnFocusElement?.focus()
-		returnFocusElement = null
-	}
 })
 
 function close() {
@@ -201,6 +187,9 @@ function onAfterLeave() {
 }
 
 .settings-panel-leave-active {
+	// The closing panel must not catch taps that are for the menu below it.
+	pointer-events: none;
+
 	.settings-panel-backdrop,
 	.settings-panel-sheet {
 		transition-duration: 180ms;
