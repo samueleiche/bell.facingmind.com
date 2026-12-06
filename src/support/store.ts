@@ -4,24 +4,24 @@ import { getRandom, isReducedMotionPreferred } from './utils'
 
 const prefersReducedMotion = isReducedMotionPreferred()
 const prefersReducedMotionCache = storage.fetch('reducedMotion')
-const timerIntervalCache = Number(storage.fetch('timerInterval')) || undefined
+const roundDurationCache = Number(storage.fetch('roundDuration')) || undefined
 const backgroundIdCache = Number(storage.fetch('backgroundId')) || undefined
-const startWithSoundCache = storage.fetch('startWithSound')
-const breathGuideCache = storage.fetch('breathGuide')
+const openingBellCache = storage.fetch('openingBell')
+const pauseDurationCache = Number(storage.fetch('pauseDuration')) || 0
 
 const state = reactive({
-	timerInterval: timerIntervalCache || 60000,
+	roundDuration: roundDurationCache || 60000,
 	timerElapsed: 0,
 	reducedMotion: prefersReducedMotionCache ? prefersReducedMotionCache === 'true' : prefersReducedMotion,
-	startWithSound: startWithSoundCache ? startWithSoundCache === 'true' : true,
-	breathGuide: breathGuideCache === 'true',
+	openingBell: openingBellCache ? openingBellCache === 'true' : true,
+	pauseDuration: pauseDurationCache,
 	backgroundId: backgroundIdCache || 1,
 })
 
 const actions = {
-	setTimerInterval(value: number) {
-		state.timerInterval = value
-		storage.store('timerInterval', String(value))
+	setRoundDuration(value: number) {
+		state.roundDuration = value
+		storage.store('roundDuration', String(value))
 	},
 	setTimerElapsed(value: number) {
 		state.timerElapsed = value
@@ -30,13 +30,13 @@ const actions = {
 		state.reducedMotion = !state.reducedMotion
 		storage.store('reducedMotion', String(state.reducedMotion))
 	},
-	toggleStartWithSound() {
-		state.startWithSound = !state.startWithSound
-		storage.store('startWithSound', String(state.startWithSound))
+	toggleOpeningBell() {
+		state.openingBell = !state.openingBell
+		storage.store('openingBell', String(state.openingBell))
 	},
-	toggleBreathGuide() {
-		state.breathGuide = !state.breathGuide
-		storage.store('breathGuide', String(state.breathGuide))
+	setPauseDuration(value: number) {
+		state.pauseDuration = value
+		storage.store('pauseDuration', String(value))
 	},
 	shuffleBackground() {
 		const backgroundsCount = 4

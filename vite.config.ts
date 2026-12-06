@@ -23,7 +23,12 @@ function gtag(): Plugin {
 			}
 
 			const id = env.VITE_GTM_ID ?? ''
-			const params = JSON.stringify({ app_name: 'sati-bell', app_version: env.VITE_APP_VERSION })
+			// The fixed page_title keeps the random tagline of the document title out of the page view.
+			const params = JSON.stringify({
+				app_name: 'sati-bell',
+				app_version: env.VITE_APP_VERSION,
+				page_title: 'Sati Bell',
+			})
 
 			return [
 				{

@@ -9,10 +9,6 @@
 		<AppOverlayTransition>
 			<CountDownOverlay v-if="isOverlayActive(OverlayName.CountDown)" />
 		</AppOverlayTransition>
-
-		<AppOverlayTransition>
-			<BreathOverlay v-if="isOverlayActive(OverlayName.Breath) && !isOverlayActive(OverlayName.Timer)" />
-		</AppOverlayTransition>
 	</AppLayout>
 </template>
 
@@ -21,7 +17,7 @@ import { onMounted, onBeforeUnmount, watchPostEffect, ref, computed, defineCompo
 
 import { store } from '@/support/store'
 import { audio, playAudio, pauseAudio } from '@/support/audio'
-import { easeInOutQuint, toPx, m2PI, mPI2 } from '@/support/utils'
+import { easeInOutQuint, toPx, m2PI, mPI2, msToMins } from '@/support/utils'
 import { trackEvent, trackView } from '@/support/analytics'
 import { requestWakeLock, releaseWakeLock } from '@/support/wakeLock'
 import { sendNotification } from '@/support/notification'
@@ -37,16 +33,16 @@ import AppLayout from '@/components/app/AppLayout.vue'
 import AppOverlayTransition from '@/components/app/AppOverlayTransition.vue'
 import TimerOverlay from './components/TimerOverlay.vue'
 import CountDownOverlay from './components/CountDownOverlay.vue'
-import BreathOverlay from './components/BreathOverlay.vue'
-
-import { useBreath } from './composables/useBreath'
 
 import { drawCircle, drawPoint, drawBackground } from './utils/canvas'
+import { getPauseDuration } from './utils/pause'
+import { getNotificationBody } from './utils/notification'
 import {
 	MIN_VISIBLE_PROGRESS,
 	TRANSITION_IN_MS,
 	REWIND_DURATION_MS,
 	CIRCLE_COLOR,
+	PAUSE_CIRCLE_COLOR,
 	CIRCLE_BACKGROUND_COLOR,
 	backgroundImage,
 } from './utils/config'
@@ -67,7 +63,6 @@ export default defineComponent({
 		AppOverlayTransition,
 		TimerOverlay,
 		CountDownOverlay,
-		BreathOverlay,
 	},
 	setup() {
 		updateThemeColorMeta('#000000')
@@ -75,13 +70,14 @@ export default defineComponent({
 		const { layoutWidth, layoutHeight } = useLayoutSize()
 		const { addOverlay, removeOverlay, isOverlayActive } = useOverlay()
 		const { time: countDownTime, startTimer } = useCountDown()
-		const { startBreath } = useBreath()
 
 		const canvasRef = ref<HTMLCanvasElement | null>(null)
 
-		const isStartSoundEnabled = computed(() => store.state.startWithSound)
-		const timerInterval = computed(() => store.state.timerInterval)
+		const isOpeningBellEnabled = computed(() => store.state.openingBell)
+		const roundDuration = computed(() => store.state.roundDuration)
+		const pauseDuration = computed(() => getPauseDuration())
 		let timerStart = 0
+		let isPause = false
 
 		function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 			const ctx = canvas.getContext('2d')!
@@ -134,17 +130,15 @@ export default defineComponent({
 					ctx,
 				})
 
-				const progress = elapsed / timerInterval.value
+				const phaseDuration = isPause ? pauseDuration.value : roundDuration.value - pauseDuration.value
+				const progress = elapsed / phaseDuration
 				// begin arc from top (-Math.PI / 2 = -1.57) and end at the top (Math.PI * 2 - Math.PI / 2 = 4.71)
 				let startAngle = -mPI2
 				const endAngle = m2PI * progress + -mPI2
 
 				// calc rewinding angle from startAngle
-				if (elapsed > timerInterval.value - REWIND_DURATION_MS) {
-					const elapsedRewind = Math.min(
-						REWIND_DURATION_MS,
-						elapsed - timerInterval.value + REWIND_DURATION_MS,
-					)
+				if (elapsed > phaseDuration - REWIND_DURATION_MS) {
+					const elapsedRewind = Math.min(REWIND_DURATION_MS, elapsed - phaseDuration + REWIND_DURATION_MS)
 					const reverseProgress = 1 - elapsedRewind / REWIND_DURATION_MS
 					const reverseProgressEase = Math.max(easeInOutQuint(reverseProgress), MIN_VISIBLE_PROGRESS)
 
@@ -153,29 +147,41 @@ export default defineComponent({
 
 				// draw progress circle
 				circle.opacity = Math.min(elapsedTotal / TRANSITION_IN_MS, 1)
+				circle.color = isPause ? PAUSE_CIRCLE_COLOR : CIRCLE_COLOR
 				drawCircle({ circle, startAngle, endAngle, ctx })
 				drawPoint({ circle, angle: endAngle, ctx })
 
-				if (elapsed >= timerInterval.value) {
-					const elapsedMins = timerInterval.value / (60 * 1000)
+				if (elapsed >= phaseDuration) {
+					const elapsedMins = msToMins(phaseDuration)
 
 					playAudio(audio.defaultBowl)
 
+					const isPauseNext = !isPause && pauseDuration.value > 0
+
+					let bellLabel = 'Bell (round end)'
+					if (isPause) {
+						bellLabel = 'Bell (pause end)'
+					} else if (isPauseNext) {
+						bellLabel = 'Bell (pause start)'
+					}
+
 					trackEvent('audio_play', {
 						category: 'Timer',
-						label: 'Sound',
-						value: elapsedMins,
+						label: bellLabel,
+						value: msToMins(roundDuration.value),
 						nonInteraction: true,
 					})
 
-					const notificationTitle = 'Sati Bell'
-					const notificationBody = [
-						elapsedMins === 1 ? '1 minute has passed.' : `${elapsedMins} minutes have passed.`,
-						'Begin again.',
-					].join(' ')
-					sendNotification(notificationTitle, notificationBody)
+					sendNotification(
+						'Sati Bell',
+						getNotificationBody({
+							isPauseEnd: isPause,
+							elapsedMins,
+							nextPauseMins: isPauseNext ? msToMins(pauseDuration.value) : 0,
+						}),
+					)
 
-					startBreath()
+					isPause = isPauseNext
 
 					stop()
 					start()
@@ -188,13 +194,13 @@ export default defineComponent({
 
 			startTimer(3, async () => {
 				try {
-					if (isStartSoundEnabled.value) {
+					if (isOpeningBellEnabled.value) {
 						await playAudio(audio.defaultBowl)
 
 						trackEvent('audio_play', {
 							category: 'Timer',
-							label: 'Sound (initial)',
-							value: timerInterval.value / (60 * 1000),
+							label: 'Bell (opening)',
+							value: msToMins(roundDuration.value),
 							nonInteraction: true,
 						})
 					}

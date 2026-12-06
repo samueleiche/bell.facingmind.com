@@ -1,10 +1,5 @@
 <template>
-	<button
-		type="button"
-		:class="['footer-button', { 'footer-button-passive': !onClick }]"
-		:style="{ fontWeight: active ? 700 : 400 }"
-		@click="$emit('click', $event)"
-	>
+	<button type="button" class="footer-button" @click="$emit('click', $event)">
 		{{ label }}
 	</button>
 </template>
@@ -14,9 +9,7 @@ import { defineComponent } from 'vue'
 
 export default defineComponent({
 	props: {
-		active: Boolean,
 		label: String,
-		onClick: Function,
 	},
 	emits: ['click'],
 })
@@ -30,14 +23,9 @@ export default defineComponent({
 	color: var(--primary-dark);
 	-webkit-tap-highlight-color: transparent;
 	user-select: none;
-	cursor: default;
 
-	&:not(.footer-button-passive) {
-		cursor: pointer;
-
-		.app-layout:not(.app-layout--mobile) &:hover {
-			opacity: 0.7;
-		}
+	.app-layout:not(.app-layout--mobile) &:hover {
+		opacity: 0.7;
 	}
 }
 </style>

@@ -3,7 +3,6 @@ import { readonly, ref } from 'vue'
 export enum OverlayName {
 	CountDown = 'countDown',
 	Timer = 'timer',
-	Breath = 'breath',
 }
 
 const overlays = ref([] as OverlayName[])

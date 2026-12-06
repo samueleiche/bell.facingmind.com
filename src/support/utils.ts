@@ -13,3 +13,6 @@ export function getRandom(min: number, max: number) {
 export const isDocumentVisible = () => document.visibilityState === 'visible'
 export const isMobile = () => window.matchMedia('(max-width: 767px)').matches
 export const isReducedMotionPreferred = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export const minsToMs = (mins: number) => mins * 60 * 1000
+export const msToMins = (ms: number) => ms / (60 * 1000)
