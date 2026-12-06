@@ -11,8 +11,8 @@
 		</SettingsItem>
 
 		<SettingsItem
-			label="Pause bell"
-			description="End each round with a pause. The pause is part of the round time."
+			label="Pauses"
+			description="End each round with a timed pause. The pause is part of the round time."
 			:hint="pauseHint"
 		>
 			<template #append>
