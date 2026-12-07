@@ -1,9 +1,3 @@
-<template>
-	<button type="button" class="footer-button" @click="$emit('click', $event)">
-		{{ label }}
-	</button>
-</template>
-
 <script lang="ts">
 import { defineComponent } from 'vue'
 
@@ -14,6 +8,12 @@ export default defineComponent({
 	emits: ['click'],
 })
 </script>
+
+<template>
+	<button type="button" class="footer-button" @click="$emit('click', $event)">
+		{{ label }}
+	</button>
+</template>
 
 <style lang="scss" scoped>
 .footer-button {

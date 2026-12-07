@@ -50,15 +50,14 @@ export function loadAudio(data: { [key: string]: string }): Promise<void> {
 
 			resolve()
 		} catch (error) {
-			reject(error)
+			reject(error instanceof Error ? error : new Error(String(error)))
 		}
 	})
 }
 
 export function playAudio(audioElement?: HTMLAudioElement): Promise<void> {
 	if (!audioElement) {
-		console.error('[playAudio] audioElement not found')
-		return Promise.reject()
+		return Promise.reject(new Error('[playAudio] audioElement not found'))
 	}
 
 	return audioElement.play()
@@ -66,8 +65,7 @@ export function playAudio(audioElement?: HTMLAudioElement): Promise<void> {
 
 export function pauseAudio(audioElement?: HTMLAudioElement): Promise<void> {
 	if (!audioElement) {
-		console.error('[pauseAudio] audioElement not found')
-		return Promise.reject()
+		return Promise.reject(new Error('[pauseAudio] audioElement not found'))
 	}
 
 	return new Promise((resolve) => {

@@ -1,9 +1,3 @@
-<template>
-	<Transition :name="transitionName" mode="in-out">
-		<slot />
-	</Transition>
-</template>
-
 <script setup lang="ts">
 import { computed } from 'vue'
 import { store } from '@/support/store'
@@ -12,6 +6,12 @@ const transitionName = computed(() => {
 	return store.state.reducedMotion ? 'view-fade-transition' : 'view-circle-transition'
 })
 </script>
+
+<template>
+	<Transition :name="transitionName" mode="in-out">
+		<slot />
+	</Transition>
+</template>
 
 <style lang="scss" scoped>
 .view-fade-transition-enter-active {

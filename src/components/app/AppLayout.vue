@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import { isMobile } from '@/support/utils'
+import { store } from '@/support/store'
+</script>
+
 <template>
 	<div
 		:class="[
@@ -8,11 +13,6 @@
 		<slot />
 	</div>
 </template>
-
-<script setup lang="ts">
-import { isMobile } from '@/support/utils'
-import { store } from '@/support/store'
-</script>
 
 <style lang="scss" scoped>
 .app-layout {

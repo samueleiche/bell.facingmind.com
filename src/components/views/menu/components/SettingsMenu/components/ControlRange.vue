@@ -1,19 +1,3 @@
-<template>
-	<div class="control-range-value">
-		<slot name="value">{{ value }}</slot>
-	</div>
-
-	<input
-		v-model.number="value"
-		class="control-range"
-		type="range"
-		:min="min"
-		:max="max"
-		:step="step"
-		:style="rangeStyle"
-	/>
-</template>
-
 <script lang="ts" setup>
 import { computed } from 'vue'
 
@@ -36,6 +20,22 @@ const rangeStyle = computed(() => {
 	}
 })
 </script>
+
+<template>
+	<div class="control-range-value">
+		<slot name="value">{{ value }}</slot>
+	</div>
+
+	<input
+		v-model.number="value"
+		class="control-range"
+		type="range"
+		:min="min"
+		:max="max"
+		:step="step"
+		:style="rangeStyle"
+	/>
+</template>
 
 <style lang="scss" scoped>
 .control-range-value {

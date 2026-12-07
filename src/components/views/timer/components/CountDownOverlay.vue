@@ -1,15 +1,3 @@
-<template>
-	<AppOverlay class="count-down-overlay" @click="onCancel">
-		<div class="count-down-overlay-content">
-			<Transition name="count-down">
-				<div :key="countDownTime" class="count-down-time">
-					{{ countDownTime }}
-				</div>
-			</Transition>
-		</div>
-	</AppOverlay>
-</template>
-
 <script lang="ts">
 import { defineComponent, computed } from 'vue'
 import { useCountDown } from '@/composables/global/useCountDown'
@@ -43,6 +31,18 @@ export default defineComponent({
 	},
 })
 </script>
+
+<template>
+	<AppOverlay class="count-down-overlay" @click="onCancel">
+		<div class="count-down-overlay-content">
+			<Transition name="count-down">
+				<div :key="countDownTime" class="count-down-time">
+					{{ countDownTime }}
+				</div>
+			</Transition>
+		</div>
+	</AppOverlay>
+</template>
 
 <style lang="scss" scoped>
 .count-down-overlay {

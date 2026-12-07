@@ -75,7 +75,7 @@ function about(): Plugin {
 			this.addWatchFile(readmePath)
 
 			const readme = readFileSync(readmePath, 'utf-8')
-			const sections = [...readme.matchAll(markers)].map((match) => match[1]!.trim())
+			const sections = [...readme.matchAll(markers)].map((match) => match[1].trim())
 
 			if (!sections.length) {
 				this.error('No about:start / about:end markers found in README.md')
@@ -84,8 +84,8 @@ function about(): Plugin {
 			const md = new MarkdownIt()
 
 			md.renderer.rules.link_open = (tokens, idx, options, _env, self) => {
-				tokens[idx]!.attrSet('target', '_blank')
-				tokens[idx]!.attrSet('rel', 'noopener')
+				tokens[idx].attrSet('target', '_blank')
+				tokens[idx].attrSet('rel', 'noopener')
 
 				return self.renderToken(tokens, idx, options)
 			}

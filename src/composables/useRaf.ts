@@ -5,10 +5,11 @@ import { useEventListener } from './useEventListener'
 
 type TickerFn = (fn: () => void) => number
 
+const rafFn = (callback: () => void) => window.requestAnimationFrame(callback)
 const timeoutFn = (callback: () => void) => window.setTimeout(callback, 16)
 
 function getTickerFn() {
-	return isDocumentVisible() ? window.requestAnimationFrame : timeoutFn
+	return isDocumentVisible() ? rafFn : timeoutFn
 }
 
 export function useRaf(callback: (elapsed: number) => void) {

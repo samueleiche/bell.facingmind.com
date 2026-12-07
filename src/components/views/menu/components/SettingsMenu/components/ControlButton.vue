@@ -1,14 +1,14 @@
-<template>
-	<div class="control-button">
-		{{ label }}
-	</div>
-</template>
-
 <script lang="ts" setup>
 defineProps<{
 	label: string
 }>()
 </script>
+
+<template>
+	<div class="control-button">
+		{{ label }}
+	</div>
+</template>
 
 <style lang="scss" scoped>
 .control-button {

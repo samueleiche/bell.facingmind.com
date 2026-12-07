@@ -1,14 +1,14 @@
-<template>
-	<div :class="['control-switch', { 'control-switch-checked': checked }]">
-		<div class="control-switch-thumb" />
-	</div>
-</template>
-
 <script lang="ts" setup>
 defineProps<{
 	checked: boolean
 }>()
 </script>
+
+<template>
+	<div :class="['control-switch', { 'control-switch-checked': checked }]">
+		<div class="control-switch-thumb" />
+	</div>
+</template>
 
 <style lang="scss" scoped>
 .control-switch {

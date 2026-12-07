@@ -1,16 +1,3 @@
-<template>
-	<Transition name="v-redirect-popup">
-		<div v-if="isVisible" class="redirect-popup" role="status">
-			<div class="redirect-popup-message">
-				Same bell, new home.<br />
-				The app is now at <strong>{{ host }}</strong>
-			</div>
-
-			<button class="redirect-popup-button" type="button" @click="dismiss">Got it</button>
-		</div>
-	</Transition>
-</template>
-
 <script lang="ts" setup>
 import { ref } from 'vue'
 
@@ -29,6 +16,19 @@ function dismiss() {
 	history.replaceState(history.state, '', url)
 }
 </script>
+
+<template>
+	<Transition name="v-redirect-popup">
+		<div v-if="isVisible" class="redirect-popup" role="status">
+			<div class="redirect-popup-message">
+				Same bell, new home.<br />
+				The app is now at <strong>{{ host }}</strong>
+			</div>
+
+			<button class="redirect-popup-button" type="button" @click="dismiss">Got it</button>
+		</div>
+	</Transition>
+</template>
 
 <style lang="scss" scoped>
 .redirect-popup {

@@ -1,3 +1,12 @@
+<script lang="ts" setup>
+defineProps<{
+	label: string
+	description: string
+	hint?: string
+	onClick?: (event: MouseEvent) => void // Assigned automagically when @click is provided.
+}>()
+</script>
+
 <template>
 	<component
 		:is="onClick ? 'button' : 'label'"
@@ -22,15 +31,6 @@
 		<slot name="append" />
 	</component>
 </template>
-
-<script lang="ts" setup>
-defineProps<{
-	label: string
-	description: string
-	hint?: string
-	onClick?: (event: MouseEvent) => void // Assigned automagically when @click is provided.
-}>()
-</script>
 
 <style lang="scss" scoped>
 .settings-item {

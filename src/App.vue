@@ -1,9 +1,3 @@
-<template>
-	<AppViewTransition>
-		<Component :is="viewComponent" />
-	</AppViewTransition>
-</template>
-
 <script lang="ts">
 import { computed, defineComponent, type Component } from 'vue'
 import { useViewController, AppView } from './composables/global/useViewController/useViewController'
@@ -31,6 +25,13 @@ export default defineComponent({
 })
 </script>
 
+<template>
+	<AppViewTransition>
+		<Component :is="viewComponent" />
+	</AppViewTransition>
+</template>
+
+<!-- eslint-disable-next-line vue/enforce-style-attribute -- global styles and CSS variables -->
 <style lang="scss">
 :root {
 	--ease-out-quad: cubic-bezier(0.5, 1, 0.89, 1);

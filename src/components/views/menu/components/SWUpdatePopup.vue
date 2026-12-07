@@ -1,12 +1,3 @@
-<template>
-	<Transition name="v-sw-popup">
-		<div v-if="needRefresh" class="sw-update-popup">
-			<div class="sw-update-popup-message">A new version is available</div>
-			<button class="sw-update-popup-button" type="button" @click="onConfirm">Update</button>
-		</div>
-	</Transition>
-</template>
-
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
@@ -26,6 +17,15 @@ export default defineComponent({
 	},
 })
 </script>
+
+<template>
+	<Transition name="v-sw-popup">
+		<div v-if="needRefresh" class="sw-update-popup">
+			<div class="sw-update-popup-message">A new version is available</div>
+			<button class="sw-update-popup-button" type="button" @click="onConfirm">Update</button>
+		</div>
+	</Transition>
+</template>
 
 <style lang="scss" scoped>
 .sw-update-popup {

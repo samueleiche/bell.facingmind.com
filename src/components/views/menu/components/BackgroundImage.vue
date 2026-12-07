@@ -1,7 +1,3 @@
-<template>
-	<div :class="['background-image', `background-image-${backgroundId}`]" />
-</template>
-
 <script lang="ts">
 import { computed, defineComponent } from 'vue'
 import { store } from '@/support/store'
@@ -18,6 +14,10 @@ export default defineComponent({
 	},
 })
 </script>
+
+<template>
+	<div :class="['background-image', `background-image-${backgroundId}`]" />
+</template>
 
 <style lang="scss" scoped>
 .background-image {

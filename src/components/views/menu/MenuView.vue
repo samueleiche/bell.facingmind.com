@@ -1,27 +1,3 @@
-<template>
-	<AppLayout class="menu-layout">
-		<BackgroundImage />
-
-		<div class="center-content">
-			<div class="stage-backdrop"></div>
-			<img class="sound-image" src="../../../assets/large-bowl.webp" alt="" />
-		</div>
-
-		<LotusMenu :options="timerOptions" :modelValue="roundDuration" @update:modelValue="onSelect" />
-
-		<div class="footer">
-			<FooterButton label="Settings" @click="openSettingsMenu" />
-			<FooterButton label="About this app" @click="openAbout" />
-			<FooterText :label="'v' + appVersion" />
-		</div>
-
-		<SettingsMenu v-model:active="isSettingsMenuActive" />
-
-		<SWUpdatePopup />
-		<RedirectPopup />
-	</AppLayout>
-</template>
-
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 
@@ -83,6 +59,30 @@ function onSelect(id: number, event: PointerEvent) {
 	transitionToView(AppView.TIMER, button)
 }
 </script>
+
+<template>
+	<AppLayout class="menu-layout">
+		<BackgroundImage />
+
+		<div class="center-content">
+			<div class="stage-backdrop"></div>
+			<img class="sound-image" src="../../../assets/large-bowl.webp" alt="" />
+		</div>
+
+		<LotusMenu :options="timerOptions" :modelValue="roundDuration" @update:modelValue="onSelect" />
+
+		<div class="footer">
+			<FooterButton label="Settings" @click="openSettingsMenu" />
+			<FooterButton label="About this app" @click="openAbout" />
+			<FooterText :label="'v' + appVersion" />
+		</div>
+
+		<SettingsMenu v-model:active="isSettingsMenuActive" />
+
+		<SWUpdatePopup />
+		<RedirectPopup />
+	</AppLayout>
+</template>
 
 <style lang="scss" scoped>
 .menu-layout {

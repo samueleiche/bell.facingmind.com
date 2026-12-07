@@ -1,12 +1,12 @@
-<template>
-	<div class="footer-text">{{ label }}</div>
-</template>
-
 <script lang="ts" setup>
 defineProps<{
 	label: string
 }>()
 </script>
+
+<template>
+	<div class="footer-text">{{ label }}</div>
+</template>
 
 <style lang="scss" scoped>
 .footer-text {

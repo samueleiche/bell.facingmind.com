@@ -1,27 +1,3 @@
-<template>
-	<AppOverlay class="timer-overlay">
-		<div class="timer-overlay-content" @click="close">
-			<div class="active-round">
-				<div class="active-round-label">Repeat</div>
-				<div class="active-round-duration">
-					{{ roundLabel }}
-					<span v-if="pauseLabel" class="active-round-pause">
-						{{ pauseLabel }}
-					</span>
-				</div>
-			</div>
-
-			<div class="total-elapsed-time">
-				{{ totalElapsedTime }}
-			</div>
-
-			<div class="timer-stop-button-wrapper">
-				<button class="timer-stop-button" type="button" @click.stop="stop">Back</button>
-			</div>
-		</div>
-	</AppOverlay>
-</template>
-
 <script lang="ts">
 import { defineComponent, computed } from 'vue'
 
@@ -90,6 +66,30 @@ export default defineComponent({
 	},
 })
 </script>
+
+<template>
+	<AppOverlay class="timer-overlay">
+		<div class="timer-overlay-content" @click="close">
+			<div class="active-round">
+				<div class="active-round-label">Repeat</div>
+				<div class="active-round-duration">
+					{{ roundLabel }}
+					<span v-if="pauseLabel" class="active-round-pause">
+						{{ pauseLabel }}
+					</span>
+				</div>
+			</div>
+
+			<div class="total-elapsed-time">
+				{{ totalElapsedTime }}
+			</div>
+
+			<div class="timer-stop-button-wrapper">
+				<button class="timer-stop-button" type="button" @click.stop="stop">Back</button>
+			</div>
+		</div>
+	</AppOverlay>
+</template>
 
 <style lang="scss" scoped>
 .timer-overlay {

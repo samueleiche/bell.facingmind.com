@@ -1,23 +1,3 @@
-<template>
-	<TransitionGroup
-		:appear="!isLoaded"
-		tag="div"
-		name="lotus-menu-option-transition"
-		class="lotus-menu"
-		@afterEnter="onAfterEnter"
-	>
-		<button
-			v-for="option of computedOptions"
-			:key="`menu-option-${option.id}`"
-			:style="option.style"
-			:class="['lotus-menu-option', { 'lotus-menu-option-active': modelValue === option.id }]"
-			@click="onClick(option, $event)"
-		>
-			<span>{{ option.text }}</span>
-		</button>
-	</TransitionGroup>
-</template>
-
 <script lang="ts">
 import { defineComponent, computed } from 'vue'
 import type { PropType, StyleValue } from 'vue'
@@ -106,6 +86,26 @@ export default defineComponent({
 	},
 })
 </script>
+
+<template>
+	<TransitionGroup
+		:appear="!isLoaded"
+		tag="div"
+		name="lotus-menu-option-transition"
+		class="lotus-menu"
+		@afterEnter="onAfterEnter"
+	>
+		<button
+			v-for="option of computedOptions"
+			:key="`menu-option-${option.id}`"
+			:style="option.style"
+			:class="['lotus-menu-option', { 'lotus-menu-option-active': modelValue === option.id }]"
+			@click="onClick(option, $event)"
+		>
+			<span>{{ option.text }}</span>
+		</button>
+	</TransitionGroup>
+</template>
 
 <style lang="scss" scoped>
 .lotus-menu {

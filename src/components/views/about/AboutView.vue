@@ -1,21 +1,3 @@
-<template>
-	<AppLayout class="about-layout">
-		<div class="scroll-area">
-			<div class="about-page">
-				<BackButton @click="onBackClick" />
-
-				<h1 class="about-title">Sati Bell</h1>
-				<p class="about-tagline">The sound of remembering.</p>
-
-				<!-- eslint-disable-next-line vue/no-v-html -->
-				<div class="about-content" v-html="aboutHtml" />
-
-				<BackButton @click="onBackClick" />
-			</div>
-		</div>
-	</AppLayout>
-</template>
-
 <script lang="ts" setup>
 import aboutHtml from 'virtual:about'
 
@@ -33,6 +15,24 @@ function onBackClick(event: MouseEvent) {
 	transitionToView(AppView.MENU, event.currentTarget as HTMLElement)
 }
 </script>
+
+<template>
+	<AppLayout class="about-layout">
+		<div class="scroll-area">
+			<div class="about-page">
+				<BackButton @click="onBackClick" />
+
+				<h1 class="about-title">Sati Bell</h1>
+				<p class="about-tagline">The sound of remembering.</p>
+
+				<!-- eslint-disable-next-line vue/no-v-html -->
+				<div class="about-content" v-html="aboutHtml" />
+
+				<BackButton @click="onBackClick" />
+			</div>
+		</div>
+	</AppLayout>
+</template>
 
 <style lang="scss" scoped>
 .about-layout {

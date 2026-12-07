@@ -1,33 +1,3 @@
-<template>
-	<Transition name="settings-panel" :duration="transitionDuration" @afterLeave="onAfterLeave">
-		<div v-if="isActive" class="settings-panel" @keydown.esc="close">
-			<div class="settings-panel-backdrop" @click="close" />
-
-			<div
-				:class="['settings-panel-sheet', { 'settings-panel-sheet-dragging': isDragging }]"
-				:style="sheetStyle"
-				tabindex="-1"
-			>
-				<div
-					class="settings-panel-header"
-					@touchstart.prevent
-					@pointerdown="onPointerDown"
-					@pointermove="onPointerMove"
-					@pointerup="onPointerUp"
-					@pointercancel="onPointerUp"
-				>
-					<div class="settings-panel-handle" />
-					<div class="settings-panel-title">Settings</div>
-				</div>
-
-				<div class="settings-panel-content">
-					<slot />
-				</div>
-			</div>
-		</div>
-	</Transition>
-</template>
-
 <script lang="ts" setup>
 import { computed, nextTick, ref } from 'vue'
 import { store } from '@/support/store'
@@ -91,6 +61,36 @@ function onAfterLeave() {
 	dragOffset.value = 0
 }
 </script>
+
+<template>
+	<Transition name="settings-panel" :duration="transitionDuration" @afterLeave="onAfterLeave">
+		<div v-if="isActive" class="settings-panel" @keydown.esc="close">
+			<div class="settings-panel-backdrop" @click="close" />
+
+			<div
+				:class="['settings-panel-sheet', { 'settings-panel-sheet-dragging': isDragging }]"
+				:style="sheetStyle"
+				tabindex="-1"
+			>
+				<div
+					class="settings-panel-header"
+					@touchstart.prevent
+					@pointerdown="onPointerDown"
+					@pointermove="onPointerMove"
+					@pointerup="onPointerUp"
+					@pointercancel="onPointerUp"
+				>
+					<div class="settings-panel-handle" />
+					<div class="settings-panel-title">Settings</div>
+				</div>
+
+				<div class="settings-panel-content">
+					<slot />
+				</div>
+			</div>
+		</div>
+	</Transition>
+</template>
 
 <style lang="scss" scoped>
 .settings-panel {

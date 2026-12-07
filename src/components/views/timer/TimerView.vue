@@ -1,19 +1,5 @@
-<template>
-	<AppLayout>
-		<canvas ref="canvasRef" class="canvas" />
-
-		<AppOverlayTransition>
-			<TimerOverlay v-if="isOverlayActive(OverlayName.Timer)" />
-		</AppOverlayTransition>
-
-		<AppOverlayTransition>
-			<CountDownOverlay v-if="isOverlayActive(OverlayName.CountDown)" />
-		</AppOverlayTransition>
-	</AppLayout>
-</template>
-
-<script lang="ts">
-import { onMounted, onBeforeUnmount, watchPostEffect, ref, computed, defineComponent } from 'vue'
+<script lang="ts" setup>
+import { onMounted, onBeforeUnmount, watchPostEffect, computed, useTemplateRef } from 'vue'
 
 import { store } from '@/support/store'
 import { audio, playAudio, pauseAudio } from '@/support/audio'
@@ -57,206 +43,206 @@ const circle = {
 	center: { x: 0, y: 0 },
 }
 
-export default defineComponent({
-	components: {
-		AppLayout,
-		AppOverlayTransition,
-		TimerOverlay,
-		CountDownOverlay,
-	},
-	setup() {
-		updateThemeColorMeta('#000000')
+updateThemeColorMeta('#000000')
 
-		const { layoutWidth, layoutHeight } = useLayoutSize()
-		const { addOverlay, removeOverlay, isOverlayActive } = useOverlay()
-		const { time: countDownTime, startTimer } = useCountDown()
+const { layoutWidth, layoutHeight } = useLayoutSize()
+const { addOverlay, removeOverlay, isOverlayActive } = useOverlay()
+const { time: countDownTime, startTimer } = useCountDown()
 
-		const canvasRef = ref<HTMLCanvasElement | null>(null)
+const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
 
-		const isOpeningBellEnabled = computed(() => store.state.openingBell)
-		const roundDuration = computed(() => store.state.roundDuration)
-		const pauseDuration = computed(() => getPauseDuration())
-		let timerStart = 0
-		let isPause = false
+const isOpeningBellEnabled = computed(() => store.state.openingBell)
+const roundDuration = computed(() => store.state.roundDuration)
+const pauseDuration = computed(() => getPauseDuration())
+let timerStart = 0
+let isPause = false
 
-		function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-			const ctx = canvas.getContext('2d')!
-			const dpr = window.devicePixelRatio
+function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+	const ctx = canvas.getContext('2d')!
+	const dpr = window.devicePixelRatio
 
-			circle.center.x = layoutWidth.value / 2
-			circle.center.y = layoutHeight.value / 2
-			circle.radius = circle.baseRadius
-			circle.width = circle.baseWidth
+	circle.center.x = layoutWidth.value / 2
+	circle.center.y = layoutHeight.value / 2
+	circle.radius = circle.baseRadius
+	circle.width = circle.baseWidth
 
-			canvas.width = Math.round(layoutWidth.value * dpr)
-			canvas.height = Math.round(layoutHeight.value * dpr)
-			canvas.style.width = toPx(layoutWidth.value)
-			canvas.style.height = toPx(layoutHeight.value)
+	canvas.width = Math.round(layoutWidth.value * dpr)
+	canvas.height = Math.round(layoutHeight.value * dpr)
+	canvas.style.width = toPx(layoutWidth.value)
+	canvas.style.height = toPx(layoutHeight.value)
 
-			ctx.scale(dpr, dpr)
+	ctx.scale(dpr, dpr)
 
-			return ctx
+	return ctx
+}
+
+onMounted(() => {
+	const canvas = canvasRef.value!
+	const ctx = setupCanvas(canvas)
+
+	trackView('Timer')
+
+	drawBackground({ ctx, img: backgroundImage })
+	drawCircle({
+		circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
+		startAngle: 0,
+		endAngle: m2PI,
+		ctx,
+	})
+
+	requestWakeLock()
+
+	const { start, stop } = useRaf((elapsed) => {
+		if (!timerStart) {
+			timerStart = Date.now()
 		}
 
-		onMounted(() => {
-			const canvas = canvasRef.value!
-			const ctx = setupCanvas(canvas)
+		const elapsedTotal = Date.now() - timerStart
+		store.actions.setTimerElapsed(elapsedTotal)
 
-			trackView('Timer')
-
-			drawBackground({ ctx, img: backgroundImage })
-			drawCircle({
-				circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
-				startAngle: 0,
-				endAngle: m2PI,
-				ctx,
-			})
-
-			requestWakeLock()
-
-			const { start, stop } = useRaf((elapsed) => {
-				if (!timerStart) {
-					timerStart = Date.now()
-				}
-
-				const elapsedTotal = Date.now() - timerStart
-				store.actions.setTimerElapsed(elapsedTotal)
-
-				drawBackground({ ctx, img: backgroundImage })
-				drawCircle({
-					circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
-					startAngle: 0,
-					endAngle: m2PI,
-					ctx,
-				})
-
-				const phaseDuration = isPause ? pauseDuration.value : roundDuration.value - pauseDuration.value
-				const progress = elapsed / phaseDuration
-				// begin arc from top (-Math.PI / 2 = -1.57) and end at the top (Math.PI * 2 - Math.PI / 2 = 4.71)
-				let startAngle = -mPI2
-				const endAngle = m2PI * progress + -mPI2
-
-				// calc rewinding angle from startAngle
-				if (elapsed > phaseDuration - REWIND_DURATION_MS) {
-					const elapsedRewind = Math.min(REWIND_DURATION_MS, elapsed - phaseDuration + REWIND_DURATION_MS)
-					const reverseProgress = 1 - elapsedRewind / REWIND_DURATION_MS
-					const reverseProgressEase = Math.max(easeInOutQuint(reverseProgress), MIN_VISIBLE_PROGRESS)
-
-					startAngle = Math.min(-m2PI * reverseProgressEase - mPI2 + m2PI, endAngle)
-				}
-
-				// draw progress circle
-				circle.opacity = Math.min(elapsedTotal / TRANSITION_IN_MS, 1)
-				circle.color = isPause ? PAUSE_CIRCLE_COLOR : CIRCLE_COLOR
-				drawCircle({ circle, startAngle, endAngle, ctx })
-				drawPoint({ circle, angle: endAngle, ctx })
-
-				if (elapsed >= phaseDuration) {
-					const elapsedMins = msToMins(phaseDuration)
-
-					playAudio(audio.defaultBowl)
-
-					const isPauseNext = !isPause && pauseDuration.value > 0
-
-					let bellLabel = 'Bell (round end)'
-					if (isPause) {
-						bellLabel = 'Bell (pause end)'
-					} else if (isPauseNext) {
-						bellLabel = 'Bell (pause start)'
-					}
-
-					trackEvent('audio_play', {
-						category: 'Timer',
-						label: bellLabel,
-						value: msToMins(roundDuration.value),
-						nonInteraction: true,
-					})
-
-					sendNotification(
-						'Sati Bell',
-						getNotificationBody({
-							isPauseEnd: isPause,
-							elapsedMins,
-							nextPauseMins: isPauseNext ? msToMins(pauseDuration.value) : 0,
-						}),
-					)
-
-					isPause = isPauseNext
-
-					stop()
-					start()
-				}
-			})
-
-			useEventListener(ctx.canvas, 'click', () => {
-				addOverlay(OverlayName.Timer)
-			})
-
-			startTimer(3, async () => {
-				try {
-					if (isOpeningBellEnabled.value) {
-						await playAudio(audio.defaultBowl)
-
-						trackEvent('audio_play', {
-							category: 'Timer',
-							label: 'Bell (opening)',
-							value: msToMins(roundDuration.value),
-							nonInteraction: true,
-						})
-					}
-
-					start()
-				} catch (err) {
-					alert(err)
-					console.error(err)
-				}
-			})
+		drawBackground({ ctx, img: backgroundImage })
+		drawCircle({
+			circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
+			startAngle: 0,
+			endAngle: m2PI,
+			ctx,
 		})
 
-		watchPostEffect(() => {
-			if (!canvasRef.value) {
-				return
-			}
+		const phaseDuration = isPause ? pauseDuration.value : roundDuration.value - pauseDuration.value
+		const progress = elapsed / phaseDuration
+		// begin arc from top (-Math.PI / 2 = -1.57) and end at the top (Math.PI * 2 - Math.PI / 2 = 4.71)
+		let startAngle = -mPI2
+		const endAngle = m2PI * progress + -mPI2
 
-			const ctx = setupCanvas(canvasRef.value)
+		// calc rewinding angle from startAngle
+		if (elapsed > phaseDuration - REWIND_DURATION_MS) {
+			const elapsedRewind = Math.min(REWIND_DURATION_MS, elapsed - phaseDuration + REWIND_DURATION_MS)
+			const reverseProgress = 1 - elapsedRewind / REWIND_DURATION_MS
+			const reverseProgressEase = Math.max(easeInOutQuint(reverseProgress), MIN_VISIBLE_PROGRESS)
 
-			drawBackground({ ctx, img: backgroundImage })
-			drawCircle({
-				circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
-				startAngle: 0,
-				endAngle: m2PI,
-				ctx,
-			})
-		})
-
-		watchPostEffect(() => {
-			if (countDownTime.value > 0 && !isOverlayActive(OverlayName.CountDown)) {
-				addOverlay(OverlayName.CountDown)
-			}
-
-			if (countDownTime.value < 0) {
-				removeOverlay(OverlayName.CountDown)
-			}
-		})
-
-		onBeforeUnmount(() => {
-			try {
-				pauseAudio(audio.defaultBowl)
-				releaseWakeLock()
-				store.actions.setTimerElapsed(0)
-			} catch (err) {
-				console.error(err)
-			}
-		})
-
-		return {
-			canvasRef,
-			isOverlayActive,
-			OverlayName,
+			startAngle = Math.min(-m2PI * reverseProgressEase - mPI2 + m2PI, endAngle)
 		}
-	},
+
+		// draw progress circle
+		circle.opacity = Math.min(elapsedTotal / TRANSITION_IN_MS, 1)
+		circle.color = isPause ? PAUSE_CIRCLE_COLOR : CIRCLE_COLOR
+		drawCircle({ circle, startAngle, endAngle, ctx })
+		drawPoint({ circle, angle: endAngle, ctx })
+
+		if (elapsed >= phaseDuration) {
+			const elapsedMins = msToMins(phaseDuration)
+
+			playAudio(audio.defaultBowl)
+
+			const isPauseNext = !isPause && pauseDuration.value > 0
+
+			let bellLabel = 'Bell (round end)'
+			if (isPause) {
+				bellLabel = 'Bell (pause end)'
+			} else if (isPauseNext) {
+				bellLabel = 'Bell (pause start)'
+			}
+
+			trackEvent('audio_play', {
+				category: 'Timer',
+				label: bellLabel,
+				value: msToMins(roundDuration.value),
+				nonInteraction: true,
+			})
+
+			sendNotification(
+				'Sati Bell',
+				getNotificationBody({
+					isPauseEnd: isPause,
+					elapsedMins,
+					nextPauseMins: isPauseNext ? msToMins(pauseDuration.value) : 0,
+				}),
+			)
+
+			isPause = isPauseNext
+
+			stop()
+			start()
+		}
+	})
+
+	useEventListener(ctx.canvas, 'click', () => {
+		addOverlay(OverlayName.Timer)
+	})
+
+	async function startRound() {
+		if (isOpeningBellEnabled.value) {
+			await playAudio(audio.defaultBowl)
+
+			trackEvent('audio_play', {
+				category: 'Timer',
+				label: 'Bell (opening)',
+				value: msToMins(roundDuration.value),
+				nonInteraction: true,
+			})
+		}
+
+		start()
+	}
+
+	startTimer(3, () => {
+		startRound().catch((err: unknown) => {
+			alert(err)
+			console.error(err)
+		})
+	})
+})
+
+watchPostEffect(() => {
+	if (!canvasRef.value) {
+		return
+	}
+
+	const ctx = setupCanvas(canvasRef.value)
+
+	drawBackground({ ctx, img: backgroundImage })
+	drawCircle({
+		circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
+		startAngle: 0,
+		endAngle: m2PI,
+		ctx,
+	})
+})
+
+watchPostEffect(() => {
+	if (countDownTime.value > 0 && !isOverlayActive(OverlayName.CountDown)) {
+		addOverlay(OverlayName.CountDown)
+	}
+
+	if (countDownTime.value < 0) {
+		removeOverlay(OverlayName.CountDown)
+	}
+})
+
+onBeforeUnmount(() => {
+	try {
+		pauseAudio(audio.defaultBowl)
+		releaseWakeLock()
+		store.actions.setTimerElapsed(0)
+	} catch (err) {
+		console.error(err)
+	}
 })
 </script>
+
+<template>
+	<AppLayout>
+		<canvas ref="canvas" class="canvas" />
+
+		<AppOverlayTransition>
+			<TimerOverlay v-if="isOverlayActive(OverlayName.Timer)" />
+		</AppOverlayTransition>
+
+		<AppOverlayTransition>
+			<CountDownOverlay v-if="isOverlayActive(OverlayName.CountDown)" />
+		</AppOverlayTransition>
+	</AppLayout>
+</template>
 
 <style lang="scss" scoped>
 .canvas {
