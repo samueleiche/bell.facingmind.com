@@ -42,10 +42,10 @@ export function sendNotification(title: string, body: string) {
 	}
 }
 
-export function requestNotificationPermission(): Promise<NotificationPermission | void> {
+export async function requestNotificationPermission(): Promise<void> {
 	if (!getNotificationPermission().default || !isWebNotificationSupported) {
-		return Promise.resolve()
+		return
 	}
 
-	return Notification.requestPermission()
+	await Notification.requestPermission()
 }

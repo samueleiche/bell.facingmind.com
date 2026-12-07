@@ -7,6 +7,7 @@
 				<h1 class="about-title">Sati Bell</h1>
 				<p class="about-tagline">The sound of remembering.</p>
 
+				<!-- eslint-disable-next-line vue/no-v-html -->
 				<div class="about-content" v-html="aboutHtml" />
 
 				<BackButton @click="onBackClick" />
