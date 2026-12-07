@@ -50,6 +50,15 @@ export default defineConfigWithVueTs(
 			'vue/require-default-prop': 'off',
 			'vue/v-on-event-hyphenation': ['error', 'never'],
 			'vue/attribute-hyphenation': ['error', 'never'],
+			'vue/component-name-in-template-casing': ['error', 'PascalCase'],
+			'vue/custom-event-name-casing': ['error', 'camelCase'],
+			'vue/define-macros-order': [
+				'error',
+				{ order: ['defineOptions', 'defineProps', 'defineEmits', 'defineSlots'] },
+			],
+			'vue/no-unused-refs': 'error',
+			'vue/no-useless-v-bind': 'error',
+			'vue/prefer-template': 'error',
 		},
 	},
 	{
@@ -57,6 +66,8 @@ export default defineConfigWithVueTs(
 		rules: {
 			eqeqeq: 'error',
 			'@typescript-eslint/no-explicit-any': 'off',
+			'@typescript-eslint/method-signature-style': ['error', 'property'],
+			'@typescript-eslint/no-non-null-assertion': 'error',
 		},
 	},
 	{

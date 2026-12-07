@@ -74,7 +74,7 @@ function onSelect(id: number, event: PointerEvent) {
 		<div class="footer">
 			<FooterButton label="Settings" @click="openSettingsMenu" />
 			<FooterButton label="About this app" @click="openAbout" />
-			<FooterText :label="'v' + appVersion" />
+			<FooterText :label="`v${appVersion}`" />
 		</div>
 
 		<SettingsMenu v-model:active="isSettingsMenuActive" />

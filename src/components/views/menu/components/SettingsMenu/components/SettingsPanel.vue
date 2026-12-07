@@ -219,7 +219,7 @@ function onAfterLeave() {
 .app-layout--reduced-motion {
 	.settings-panel-backdrop,
 	.settings-panel-sheet:not(.settings-panel-sheet-dragging) {
-		transition-duration: v-bind("REDUCED_MOTION_DURATION_MS + 'ms'");
+		transition-duration: v-bind('`${REDUCED_MOTION_DURATION_MS}ms`');
 	}
 }
 </style>

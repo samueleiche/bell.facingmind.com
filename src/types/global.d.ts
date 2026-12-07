@@ -15,7 +15,7 @@ declare global {
 			outcome: 'accepted' | 'dismissed'
 			platform: string
 		}>
-		prompt(): Promise<void>
+		prompt: () => Promise<void>
 	}
 
 	interface Window {

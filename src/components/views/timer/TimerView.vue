@@ -58,7 +58,12 @@ let timerStart = 0
 let isPause = false
 
 function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-	const ctx = canvas.getContext('2d')!
+	const ctx = canvas.getContext('2d')
+
+	if (!ctx) {
+		throw new Error('Canvas context error')
+	}
+
 	const dpr = window.devicePixelRatio
 
 	circle.center.x = layoutWidth.value / 2
@@ -77,7 +82,12 @@ function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 }
 
 onMounted(() => {
-	const canvas = canvasRef.value!
+	const canvas = canvasRef.value
+
+	if (!canvas) {
+		throw new Error('Canvas error')
+	}
+
 	const ctx = setupCanvas(canvas)
 
 	trackView('Timer')
