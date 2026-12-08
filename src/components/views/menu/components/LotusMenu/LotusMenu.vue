@@ -1,90 +1,77 @@
-<script lang="ts">
-import { defineComponent, computed } from 'vue'
-import type { PropType, StyleValue } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { StyleValue } from 'vue'
 import { toPx, m2PI, mPI2 } from '@/support/utils'
 import { store } from '@/support/store'
 import { useLayoutSize } from '@/composables/useLayoutSize'
 import { useLotusMenu } from './composables/useLotusMenu'
 import type { MenuOption } from './utils/types'
 
-export default defineComponent({
-	props: {
-		modelValue: {
-			type: Number,
-			required: true,
-		},
-		options: {
-			type: Array as PropType<Omit<MenuOption, 'style'>[]>,
-			required: true,
-		},
-	},
-	emits: ['update:modelValue'],
-	setup(props, { emit }) {
-		const { layoutWidth, layoutHeight } = useLayoutSize()
-		const { isLoaded, getBorderGradient, MAX_RADIUS, MIN_RADIUS, ELEM_SIZE_RATIO, FONT_SIZE_RATIO } = useLotusMenu()
-		const { round, max, min, cos, sin } = Math
+const props = defineProps<{
+	modelValue: number
+	options: Omit<MenuOption, 'style'>[]
+}>()
 
-		const isReducedMotionMode = computed(() => store.state.reducedMotion)
+const emit = defineEmits<{
+	'update:modelValue': [id: number, event: MouseEvent]
+}>()
 
-		const computedOptions = computed<MenuOption[]>(() => {
-			const radius = max(min(layoutWidth.value / 3, MAX_RADIUS), MIN_RADIUS)
-			const elemSize = radius / ELEM_SIZE_RATIO
-			const fontSize = elemSize / FONT_SIZE_RATIO
+const { layoutWidth, layoutHeight } = useLayoutSize()
+const { isLoaded, getBorderGradient, MAX_RADIUS, MIN_RADIUS, ELEM_SIZE_RATIO, FONT_SIZE_RATIO } = useLotusMenu()
+const { round, max, min, cos, sin } = Math
 
-			const TOP_SPACE_ELEMENT_STEP = 1.75 // 1 unit is one element size
-			const angleStep = m2PI / (props.options.length + TOP_SPACE_ELEMENT_STEP)
+const isReducedMotionMode = computed(() => store.state.reducedMotion)
 
-			let startAngle = -mPI2 // top center
-			// align the top spacing to the center of the circle
-			startAngle += angleStep * (TOP_SPACE_ELEMENT_STEP / 2)
-			startAngle += angleStep / 2
+const computedOptions = computed<MenuOption[]>(() => {
+	const radius = max(min(layoutWidth.value / 3, MAX_RADIUS), MIN_RADIUS)
+	const elemSize = radius / ELEM_SIZE_RATIO
+	const fontSize = elemSize / FONT_SIZE_RATIO
 
-			const result: MenuOption[] = []
+	const TOP_SPACE_ELEMENT_STEP = 1.75 // 1 unit is one element size
+	const angleStep = m2PI / (props.options.length + TOP_SPACE_ELEMENT_STEP)
 
-			for (const [i, entry] of props.options.entries()) {
-				const angle = startAngle + angleStep * i
-				const cosθ = cos(angle)
-				const sinθ = sin(angle)
-				const x = round(layoutWidth.value / 2 + radius * cosθ - elemSize / 2)
-				const y = round(layoutHeight.value / 2 + radius * sinθ - elemSize / 2)
-				const background = getBorderGradient(angle)
+	let startAngle = -mPI2 // top center
+	// align the top spacing to the center of the circle
+	startAngle += angleStep * (TOP_SPACE_ELEMENT_STEP / 2)
+	startAngle += angleStep / 2
 
-				const style: StyleValue = {
-					'--transition-transform-x': toPx(Math.floor((radius / 10) * -cosθ)),
-					'--transition-transform-y': toPx(Math.floor((radius / 10) * -sinθ)),
-					'--transition-delay': 200 + i * 90 + 'ms',
-					'--transition-property': isReducedMotionMode.value ? 'opacity' : 'opacity, transform',
-					position: 'absolute',
-					fontSize: toPx(fontSize),
-					height: toPx(elemSize),
-					width: toPx(elemSize),
-					left: toPx(x),
-					top: toPx(y),
-					background,
-				}
+	const result: MenuOption[] = []
 
-				result.push({ ...entry, style })
-			}
+	for (const [i, entry] of props.options.entries()) {
+		const angle = startAngle + angleStep * i
+		const cosθ = cos(angle)
+		const sinθ = sin(angle)
+		const x = round(layoutWidth.value / 2 + radius * cosθ - elemSize / 2)
+		const y = round(layoutHeight.value / 2 + radius * sinθ - elemSize / 2)
+		const background = getBorderGradient(angle)
 
-			return result
-		})
-
-		function onClick(option: MenuOption, event: Event) {
-			emit('update:modelValue', option.id, event)
+		const style: StyleValue = {
+			'--transition-transform-x': toPx(Math.floor((radius / 10) * -cosθ)),
+			'--transition-transform-y': toPx(Math.floor((radius / 10) * -sinθ)),
+			'--transition-delay': 200 + i * 90 + 'ms',
+			'--transition-property': isReducedMotionMode.value ? 'opacity' : 'opacity, transform',
+			position: 'absolute',
+			fontSize: toPx(fontSize),
+			height: toPx(elemSize),
+			width: toPx(elemSize),
+			left: toPx(x),
+			top: toPx(y),
+			background,
 		}
 
-		function onAfterEnter() {
-			isLoaded.value = true
-		}
+		result.push({ ...entry, style })
+	}
 
-		return {
-			onClick,
-			computedOptions,
-			onAfterEnter,
-			isLoaded,
-		}
-	},
+	return result
 })
+
+function onClick(option: MenuOption, event: MouseEvent) {
+	emit('update:modelValue', option.id, event)
+}
+
+function onAfterEnter() {
+	isLoaded.value = true
+}
 </script>
 
 <template>

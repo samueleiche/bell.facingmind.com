@@ -1,5 +1,5 @@
-<script lang="ts">
-import { defineComponent, computed } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 
 import { store } from '@/support/store'
 import { trackEvent } from '@/support/analytics'
@@ -13,63 +13,48 @@ import AppOverlay from '@/components/app/AppOverlay.vue'
 
 import { getPauseDuration } from '../utils/pause'
 
-export default defineComponent({
-	components: {
-		AppOverlay,
-	},
-	setup() {
-		const { transitionToView, AppView } = useViewController()
-		const { removeOverlay } = useOverlay()
+const { transitionToView, AppView } = useViewController()
+const { removeOverlay } = useOverlay()
 
-		// With a pause, the label shows only the part of the round before the pause.
-		const roundLabel = computed(() => {
-			const roundDuration = store.state.roundDuration
-			const pauseDuration = getPauseDuration()
+// With a pause, the label shows only the part of the round before the pause.
+const roundLabel = computed(() => {
+	const roundDuration = store.state.roundDuration
+	const pauseDuration = getPauseDuration()
 
-			if (pauseDuration) {
-				return `${msToMins(roundDuration - pauseDuration)} min`
-			}
+	if (pauseDuration) {
+		return `${msToMins(roundDuration - pauseDuration)} min`
+	}
 
-			return timerOptions.find((o) => o.id === roundDuration)?.text || ''
-		})
-
-		const pauseLabel = computed(() => {
-			const pauseMins = msToMins(getPauseDuration())
-			return pauseMins ? `+ ${pauseMins} min pause` : ''
-		})
-
-		const totalElapsedTime = computed(() => {
-			const elapsedTime = store.state.timerElapsed
-			return new Date(elapsedTime).toISOString().substring(11, 19)
-		})
-
-		function stop(event: MouseEvent) {
-			const button = event.target as HTMLElement
-
-			trackEvent('click', { category: 'Timer', label: 'Navigate Back' })
-
-			transitionToView(AppView.MENU, button)
-			close()
-		}
-
-		function close() {
-			removeOverlay(OverlayName.Timer)
-		}
-
-		return {
-			stop,
-			close,
-			roundLabel,
-			pauseLabel,
-			totalElapsedTime,
-		}
-	},
+	return timerOptions.find((o) => o.id === roundDuration)?.text || ''
 })
+
+const pauseLabel = computed(() => {
+	const pauseMins = msToMins(getPauseDuration())
+	return pauseMins ? `+ ${pauseMins} min pause` : ''
+})
+
+const totalElapsedTime = computed(() => {
+	const elapsedTime = store.state.timerElapsed
+	return new Date(elapsedTime).toISOString().substring(11, 19)
+})
+
+function onStop(event: MouseEvent) {
+	const button = event.target as HTMLElement
+
+	trackEvent('click', { category: 'Timer', label: 'Navigate Back' })
+
+	transitionToView(AppView.MENU, button)
+	onClose()
+}
+
+function onClose() {
+	removeOverlay(OverlayName.Timer)
+}
 </script>
 
 <template>
 	<AppOverlay class="timer-overlay">
-		<div class="timer-overlay-content" @click="close">
+		<div class="timer-overlay-content" @click="onClose">
 			<div class="active-round">
 				<div class="active-round-label">Repeat</div>
 				<div class="active-round-duration">
@@ -85,7 +70,7 @@ export default defineComponent({
 			</div>
 
 			<div class="timer-stop-button-wrapper">
-				<button class="timer-stop-button" type="button" @click.stop="stop">Back</button>
+				<button class="timer-stop-button" type="button" @click.stop="onStop">Back</button>
 			</div>
 		</div>
 	</AppOverlay>

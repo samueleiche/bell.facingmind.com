@@ -1,12 +1,11 @@
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script setup lang="ts">
+defineProps<{
+	label?: string
+}>()
 
-export default defineComponent({
-	props: {
-		label: String,
-	},
-	emits: ['click'],
-})
+defineEmits<{
+	click: [event: MouseEvent]
+}>()
 </script>
 
 <template>

@@ -1,21 +1,15 @@
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script setup lang="ts">
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 
-export default defineComponent({
-	setup() {
-		const { needRefresh, updateServiceWorker } = useRegisterSW()
+const { needRefresh, updateServiceWorker } = useRegisterSW()
 
-		function onConfirm() {
-			updateServiceWorker()
-		}
-
-		return {
-			needRefresh,
-			onConfirm,
-		}
-	},
-})
+async function onConfirm() {
+	try {
+		await updateServiceWorker()
+	} catch (err) {
+		console.error(err)
+	}
+}
 </script>
 
 <template>

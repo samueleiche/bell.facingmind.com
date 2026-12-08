@@ -1,35 +1,24 @@
-<script lang="ts">
-import { defineComponent, computed } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { useCountDown } from '@/composables/global/useCountDown'
 import AppOverlay from '@/components/app/AppOverlay.vue'
 import { useViewController } from '@/composables/global/useViewController/useViewController'
 
-export default defineComponent({
-	components: {
-		AppOverlay,
-	},
-	setup() {
-		const { time, clearTimer } = useCountDown()
-		const { transitionToView, AppView } = useViewController()
+const { time, clearTimer } = useCountDown()
+const { transitionToView, AppView } = useViewController()
 
-		const countDownTime = computed(() => {
-			return time.value > -1 ? String(time.value) : ''
-		})
-
-		const onCancel = () => {
-			if (time.value > 2) {
-				return // avoid canceling before animation is finished
-			}
-
-			transitionToView(AppView.MENU)
-			clearTimer()
-		}
-		return {
-			countDownTime,
-			onCancel,
-		}
-	},
+const countDownTime = computed(() => {
+	return time.value > -1 ? String(time.value) : ''
 })
+
+function onCancel() {
+	if (time.value > 2) {
+		return // avoid canceling before animation is finished
+	}
+
+	transitionToView(AppView.MENU)
+	clearTimer()
+}
 </script>
 
 <template>

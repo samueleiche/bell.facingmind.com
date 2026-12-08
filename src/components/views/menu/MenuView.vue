@@ -36,7 +36,7 @@ function openAbout(event: MouseEvent) {
 	transitionToView(AppView.ABOUT, event.currentTarget as HTMLElement)
 }
 
-function onSelect(id: number, event: PointerEvent) {
+function onSelect(id: number, event: MouseEvent) {
 	const button = event.target as HTMLElement
 
 	trackEvent('select', {

@@ -1,18 +1,10 @@
-<script lang="ts">
-import { computed, defineComponent } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { store } from '@/support/store'
 
-export default defineComponent({
-	setup() {
-		const backgroundId = computed(() => store.state.backgroundId)
+const backgroundId = computed(() => store.state.backgroundId)
 
-		store.actions.shuffleBackground()
-
-		return {
-			backgroundId,
-		}
-	},
-})
+store.actions.shuffleBackground()
 </script>
 
 <template>

@@ -1,5 +1,5 @@
-<script lang="ts">
-import { computed, defineComponent, type Component } from 'vue'
+<script setup lang="ts">
+import { computed, type Component } from 'vue'
 import { useViewController, AppView } from './composables/global/useViewController/useViewController'
 import AppViewTransition from './components/app/AppViewTransition.vue'
 import MenuView from './components/views/menu/MenuView.vue'
@@ -12,17 +12,8 @@ const views: Record<AppView, Component> = {
 	[AppView.ABOUT]: AboutView,
 }
 
-export default defineComponent({
-	components: {
-		AppViewTransition,
-	},
-	setup() {
-		const { activeView } = useViewController()
-		const viewComponent = computed(() => views[activeView.value])
-
-		return { viewComponent }
-	},
-})
+const { activeView } = useViewController()
+const viewComponent = computed(() => views[activeView.value])
 </script>
 
 <template>
