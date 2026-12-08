@@ -14,17 +14,17 @@
 
 <!-- about:start -->
 
-Sati Bell rings a singing bowl in rounds of a length you choose, over and over, until you stop it. Each time it sounds, it is an invitation to pause, breathe and come back to where you are.
+Sati Bell rings a singing bowl in repeating rounds. You choose how long each round lasts. Each ring is an invitation to pause, relax and return to what you were doing with more awareness.
 
 That is the whole app. The rest of this page is about why something so small is worth doing.
 
 ## The name
 
-**Sati** is the Pali word usually translated as _mindfulness_. Its older, more literal sense is _remembering_. This does not mean recalling the past. It means keeping in mind what you are doing and what you meant to be doing.
+**Sati** is the Pali word commonly translated as _mindfulness_. Its older, more literal sense is _remembering_. In practice it means more than recalling the past. It means awareness of mind: recognizing what is happening, and keeping hold of wholesome mind states.
 
-Ṭhānissaro Bhikkhu compares it to following a road. Mindfulness keeps your attention on the road to the mountain, instead of on glimpses of the mountain or on the side paths that lead away from it.
+Ṭhānissaro Bhikkhu compares it to following a road to a mountain. Mindfulness keeps your attention on the road. It does not let you stare at the mountain or wander down the side paths.
 
-Mindfulness comes out of the gradual cultivation of well-being and virtue, together with a close familiarity with your mental landscape. In Sanskrit this cultivation is called _bhāvanā_. Tibetans translated it as _gom_, a word that also means familiarization. In English, both are usually translated as _meditation_. Mindfulness is remembering, wherever you are, what you have cultivated and come to know.
+Mindfulness comes from the gradual fostering of wholesome habits, together with a close familiarity with your mental landscape. In Sanskrit this is called _bhāvanā_, which means cultivation. Tibetans translated it as _gom_, a word that also means familiarization. In English, both are usually translated as _meditation_. Mindfulness is remembering, wherever you are, what you have cultivated and come to know. Mastery is not required. Even a brief moment of attention to your own state of mind is a gift that others share in.
 
 So a _sati bell_ is a remembering bell. For now the bell reminds you. With practice, you remind yourself.
 
