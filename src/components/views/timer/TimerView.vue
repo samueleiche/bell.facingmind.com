@@ -22,7 +22,6 @@ import CountDownOverlay from './components/CountDownOverlay.vue'
 
 import { drawCircle, drawPoint, drawBackground } from './utils/canvas'
 import { getPauseDuration } from './utils/pause'
-import { getNotificationBody } from './utils/notification'
 import {
 	MIN_VISIBLE_PROGRESS,
 	TRANSITION_IN_MS,
@@ -140,18 +139,36 @@ onMounted(() => {
 		drawPoint({ circle, angle: endAngle, ctx })
 
 		if (elapsed >= phaseDuration) {
-			const elapsedMins = msToMins(phaseDuration)
-
 			playAudio(audio.defaultBowl)
 
 			const isPauseNext = !isPause && pauseDuration.value > 0
 
-			let bellLabel = 'Bell (round end)'
-			if (isPause) {
-				bellLabel = 'Bell (pause end)'
-			} else if (isPauseNext) {
-				bellLabel = 'Bell (pause start)'
-			}
+			const bellLabel = (() => {
+				if (isPause) {
+					return 'Bell (pause end)'
+				}
+
+				if (isPauseNext) {
+					return 'Bell (pause start)'
+				}
+
+				return 'Bell (round end)'
+			})()
+
+			const notificationTitle = 'Sati Bell'
+			const notificationBody = (() => {
+				if (isPause) {
+					return 'Carry on, with awareness.'
+				}
+
+				if (isPauseNext) {
+					const pauseMins = msToMins(pauseDuration.value)
+
+					return `Pause here, ${pauseMins} ${pauseMins === 1 ? 'minute' : 'minutes'}.`
+				}
+
+				return 'Let go, begin again.'
+			})()
 
 			trackEvent('audio_play', {
 				category: 'Timer',
@@ -160,14 +177,7 @@ onMounted(() => {
 				nonInteraction: true,
 			})
 
-			sendNotification(
-				'Sati Bell',
-				getNotificationBody({
-					isPauseEnd: isPause,
-					elapsedMins,
-					nextPauseMins: isPauseNext ? msToMins(pauseDuration.value) : 0,
-				}),
-			)
+			sendNotification(notificationTitle, notificationBody)
 
 			isPause = isPauseNext
 
