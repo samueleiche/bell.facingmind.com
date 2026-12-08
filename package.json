@@ -1,6 +1,6 @@
 {
 	"name": "sati-bell",
-	"version": "1.9.3",
+	"version": "1.9.4",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -12,6 +12,9 @@
 		"lint": "eslint . --fix",
 		"prettier": "prettier . --write",
 		"type-check": "vue-tsc --build",
+		"bump:patch": "npm version patch --no-git-tag-version",
+		"bump:minor": "npm version minor --no-git-tag-version",
+		"bump:major": "npm version major --no-git-tag-version",
 		"prepare": "husky"
 	},
 	"dependencies": {
