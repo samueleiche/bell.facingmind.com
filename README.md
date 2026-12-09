@@ -71,12 +71,15 @@ Set a longer round, 20, 30, or 60 minutes, and leave it running while you work, 
 
 > Mind is the child, mindfulness is the parent. ― Ajahn Chah
 
-Formal sitting needs very little equipment, but a recurring bell is useful in a few ways:
+Formal sitting needs very little equipment, but a recurring bell can help you in a few ways.
 
-- **Checking your posture.** Each bell is a cue to scan the body for any tension or to straighten up.
-- **Beginning again.** If the mind has wandered or gone dull, the bell is a reminder to return to your original intention or instruction.
-- **Settling without worry.** A fast-paced life habituates us to perpetual time management and planning, which can create an undercurrent of anxiety during meditation. A guided timer lets you safely immerse yourself in practice. Remove the distraction of self-monitoring and remain unconcerned about the duration of the session or when it will end.
-- **Stopping early.** Embrace “short moments” by ending your session while your interest is still high, rather than waiting for discomfort or boredom. Stopping early builds a positive behavioral loop, ensuring you remain eager to return to your practice.
+**Check your posture.** Each bell is a cue to scan the body for any tension or to straighten up.
+
+**Begin again.** If the mind has wandered or gone dull, the bell is a reminder to return to your original intention or instruction.
+
+**Settle without worry.** A fast-paced life habituates us to perpetual time management and planning, which can create an undercurrent of anxiety during meditation. A guided timer lets you safely immerse yourself in practice. Remove the distraction of self-monitoring and remain unconcerned about the duration of the session or when it will end.
+
+**Stop early.** Embrace “short moments” by ending your session while your interest is still high, rather than waiting for discomfort or boredom. Stopping early builds a positive behavioral loop, ensuring you remain eager to return to your practice.
 
 Sitting practice keeps the basic skill sharp, but the skill is meant for the rest of your day. For this reason, Plum Village may schedule only one hour of formal sitting each day. The bell is one way to carry the practice off the cushion.
 
