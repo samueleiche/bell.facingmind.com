@@ -69,7 +69,7 @@ It also helps to remember what is being trained. Most of the quality of our expe
 
 #### Through the day
 
-Set a longer round, 20, 30 or 60 minutes, and leave it running while you work, study, cook or teach. Meditation teachers advise checking for tension throughout the day. The bell is there to support you in remembering to do it. Teachers also advise treating idle moments, in a queue or at a bus stop, as time for practice rather than time lost. The bell can’t follow you everywhere, but the habit it builds can.
+Set a longer round, 20, 30, or 60 minutes, and leave it running while you work, study, or cook. Each ring is a cue to bring you back to yourself for a moment. Over time, that return happens on its own. You start checking in between rings and in places with no bell at all: in a queue, while traveling, or mid-conversation. The bell can’t follow you everywhere, but the habit it builds can.
 
 #### For meditation
 
@@ -93,7 +93,7 @@ Instead of following the breath, use the bell to turn your mind toward the good 
 
 #### For anything else
 
-You can also use it to timebox work, steep tea, remind yourself to stand up and stretch, or signal a classroom. It is a bell. Use it however it helps.
+You can also use it to timebox work, steep tea, pace a workout, or signal a classroom. It is a bell. Use it however it helps.
 
 <!-- about:end -->
 
