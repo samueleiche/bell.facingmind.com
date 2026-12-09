@@ -63,11 +63,11 @@ It also helps to remember what is being trained. Most of the quality of our expe
 
 ## Ways to use it
 
-#### Through the day
+### Through the day
 
 Set a longer round, 20, 30, or 60 minutes, and leave it running while you work, study, or cook. Each ring is a cue to bring you back to yourself for a moment. Over time, that return happens on its own. You start checking in between rings and in places with no bell at all: in a queue, while traveling, or mid-conversation. The bell can’t follow you everywhere, but the habit it builds can.
 
-#### For meditation
+### For meditation
 
 > Mind is the child, mindfulness is the parent. ― Ajahn Chah
 
@@ -83,16 +83,16 @@ Formal sitting needs very little equipment, but a recurring bell can help you in
 
 Sitting practice keeps the basic skill sharp, but the skill is meant for the rest of your day. For this reason, Plum Village may schedule only one hour of formal sitting each day. The bell is one way to carry the practice off the cushion.
 
-#### For a beautiful mind
+### For a beautiful mind
 
 > Every half hour, think to yourself: “I hope others can be happy.” You can think that interchangeably with: “I hope they can all be free from suffering.”\
 > ― Khyentse Norbu
 
 Instead of following the breath, use the bell to turn your mind toward the good of others. Mahayana Buddhism calls this attitude _bodhicitta_ and regards it as the highest motivation. Whatever you are in the middle of, the bell is a chance to think: _may my activities, in their own way, serve the welfare of all beings._ A moment of goodwill every half hour is small, but as long as you are willing to do this, it is impossible that no result will come.
 
-#### For anything else
+### For everyday tasks
 
-You can also use it to timebox work, steep tea, pace a workout, or signal a classroom. It is a bell. Use it however it helps.
+You can also use it to timebox work, steep tea, pace a workout, or signal a classroom. It is a bell, so use it however it helps.
 
 ## Practical tips
 
@@ -120,13 +120,13 @@ You can also use it to timebox work, steep tea, pace a workout, or signal a clas
 - **Minimal Design**: Simple, focused and meaningful screens.
 - **Timed Pauses**: Optionally end each round with a pause of one to five minutes.
 
-#### Notes on usage
+### Notes on usage
 
 Browsers save memory by suspending inactive tabs, which silences the timer. On desktop, install the app (recommended) or add the site to your browser’s Memory Saver exceptions.
 
 On mobile, the app may go idle when it is in the background or the screen is off, because of system optimizations and [PWA constraints](https://bugs.chromium.org/p/chromium/issues/detail?id=889077). To help with this, the app uses the [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) to keep the screen on while the timer runs. Keeping the screen on uses more battery.
 
-#### Screenshots
+### Screenshots
 
 <table>
     <tr>

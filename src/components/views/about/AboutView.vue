@@ -73,9 +73,10 @@ function onBackClick(event: MouseEvent) {
 		line-height: 1.3;
 	}
 
-	:deep(h4) {
-		margin: 24px 0 8px;
-		font-size: 16px;
+	:deep(h3) {
+		margin: 28px 0 8px;
+		font-size: 18px;
+		line-height: 1.3;
 	}
 
 	:deep(p),
