@@ -93,9 +93,11 @@ You can also use it to timebox work, steep tea, pace a workout, or signal a clas
 
 ## Practical tips
 
-**Start small.** In the beginning, decide to pause at least once a day, and make that one pause important. Later, try a pause of five minutes in every hour. Or try a 10-minute round with a 1-minute pause to really get a feel for it. I find this rhythm effective. See what is realistic for you. Get used to the routine first, then increase gradually.
+**Make it your own.** Using the bell because someone else does will not get you far. It needs to start from your own conclusion: _I want to be more present in my own life._ Use it to solve your own problem.
 
 **Be decisive.** What matters is that you decide properly what to do when the bell sounds. Then do it, and do not judge whether you are doing it right or well enough.
+
+**Start small.** In the beginning, decide to pause at least once a day, and make that one pause important. Later, try a pause of five minutes in every hour. Or try a 10-minute round with a 1-minute pause to really get a feel for it. I find this rhythm effective. See what is realistic for you. Get used to the routine first, then increase gradually.
 
 **Stop mid-sentence.** Do not finish the line, the email or the thought first. “Just one more thing” is how the pause gets skipped. The thread is still there when you return.
 
