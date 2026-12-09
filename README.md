@@ -40,20 +40,16 @@ In Plum Village, the monastery founded by Thich Nhat Hanh, this is the role of t
 
 ## When the bell sounds
 
-Decide in advance what you will do, and then do it, as best you can, every time.
+Decide on your response to the bell and keep to it, as best you can.
 
 A simple plan:
 
 1. **Stop.** Let go of what you are doing, just for a minute.
-2. **Breathe.** Take three breaths and feel each one.
-3. **Check in.** Notice your posture and release tension in your face, neck and shoulders. Notice how your mind is right now, clouded or clear, without judging it.
-4. **Return.** Go back to your task, or to the task you meant to be doing before you drifted.
+2. **Interrupt.** Do one simple thing that breaks the pattern: take three breaths.
+3. **Check in.** Release tension in your face, neck, shoulders and body. Notice how your mind is right now, clouded or clear, without judging it.
+4. **Return.** Carry on with your task with new awareness. Notice what is different.
 
 That is all there is to it, and it takes less than a minute.
-
-**A word of warning.** After a while the mind learns to bargain: _just this once I’ll keep working._ A few weeks later you no longer hear the bell at all. This happens to everyone, and it is not a failure. You can renew the intention to stop at any time. If the bell has become background noise, choose a longer round, or use it for one part of the day only, and start again from there.
-
-Start small for the same reason. Get used to the routine first, then increase gradually.
 
 ## Short moments, many times
 
@@ -94,6 +90,20 @@ Instead of following the breath, use the bell to turn your mind toward the good 
 #### For anything else
 
 You can also use it to timebox work, steep tea, pace a workout, or signal a classroom. It is a bell. Use it however it helps.
+
+## Practical tips
+
+**Start small.** In the beginning, decide to pause at least once a day, and make that one pause important. Later, try a pause of five minutes in every hour. Or try a 10-minute round with a 1-minute pause to really get a feel for it. I find this rhythm effective. See what is realistic for you. Get used to the routine first, then increase gradually.
+
+**Be decisive.** What matters is that you decide properly what to do when the bell sounds. Then do it, and do not judge whether you are doing it right or well enough.
+
+**Stop mid-sentence.** Do not finish the line, the email or the thought first. “Just one more thing” is how the pause gets skipped. The thread is still there when you return.
+
+**Do something different.** In the beginning it helps to change what your body is doing. Stand up, write something down, or give your hands another task. Any of these will do. The point is to interrupt the pattern.
+
+**Let work and rest meet.** At first it may seem that you are doing two things, working and pausing, and you may want more of one. Over time this feeling subsides. You can begin to see how the two depend on each other, and there can be a beautiful harmony between them.
+
+**A word of warning.** After a while the mind learns to bargain: _just this once I’ll keep working._ A few weeks later you no longer hear the bell at all. This happens to everyone, and it is not a failure. You can renew the intention to stop at any time. If the bell has become background noise, choose a longer round, or use it for one part of the day only, and start again from there.
 
 <!-- about:end -->
 
