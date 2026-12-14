@@ -1,31 +1,31 @@
 import { ref, readonly } from 'vue'
 import { tryOnScopeDispose } from '@/support/vue'
-import { isDocumentVisible } from '@/support/utils'
+import { isDocumentVisible, noop } from '@/support/utils'
 import { useEventListener } from './useEventListener'
-
-type TickerFn = (fn: () => void) => number
-
-const rafFn = (callback: () => void) => window.requestAnimationFrame(callback)
-const timeoutFn = (callback: () => void) => window.setTimeout(callback, 16)
-
-function getTickerFn() {
-	return isDocumentVisible() ? rafFn : timeoutFn
-}
 
 export function useRaf(callback: (elapsed: number) => void) {
 	const isRunning = ref(false)
 	let startTime = null as number | null
-	let ticker: TickerFn = getTickerFn()
+	let cancelPendingFrame = noop
 
-	// Inactive browser tabs pause rAF. to get around this, we dynamically switch
-	// rAF to setTimeout (which the browser *doesn't* pause) when the tab loses focus.
-	useEventListener(document, 'visibilitychange', () => {
-		ticker = getTickerFn()
-
-		// The rAF loop has been paused by the browser, so we manually restart the ticker
-		if (!isDocumentVisible()) {
-			frame()
+	// The browser pauses rAF in a hidden page, so a hidden page ticks with setTimeout.
+	function scheduleFrame() {
+		if (isDocumentVisible()) {
+			const id = window.requestAnimationFrame(frame)
+			cancelPendingFrame = () => window.cancelAnimationFrame(id)
+		} else {
+			const id = window.setTimeout(frame, 16)
+			cancelPendingFrame = () => window.clearTimeout(id)
 		}
+	}
+
+	useEventListener(document, 'visibilitychange', () => {
+		if (!isRunning.value) {
+			return
+		}
+
+		cancelPendingFrame()
+		scheduleFrame()
 	})
 
 	function frame() {
@@ -40,7 +40,7 @@ export function useRaf(callback: (elapsed: number) => void) {
 		const elapsed = Date.now() - startTime
 
 		callback(elapsed)
-		ticker(frame)
+		scheduleFrame()
 	}
 
 	function start() {
@@ -49,10 +49,11 @@ export function useRaf(callback: (elapsed: number) => void) {
 		}
 
 		isRunning.value = true
-		ticker(frame)
+		scheduleFrame()
 	}
 
 	function stop() {
+		cancelPendingFrame()
 		startTime = null
 		isRunning.value = false
 	}

@@ -3,7 +3,7 @@ import { onMounted, onBeforeUnmount, watchPostEffect, computed, useTemplateRef }
 
 import { store } from '@/support/store'
 import { audio, playAudio, pauseAudio } from '@/support/audio'
-import { easeInOutQuint, toPx, m2PI, mPI2, msToMins } from '@/support/utils'
+import { easeInOutQuint, toPx, m2PI, mPI2, msToMins, floorToSecond } from '@/support/utils'
 import { trackEvent, trackView } from '@/support/analytics'
 import { requestWakeLock, releaseWakeLock } from '@/support/wakeLock'
 import { sendNotification } from '@/support/notification'
@@ -22,6 +22,7 @@ import CountDownOverlay from './components/CountDownOverlay.vue'
 
 import { drawCircle, drawPoint, drawBackground } from './utils/canvas'
 import { getPauseDuration } from './utils/pause'
+import { getTimerSchedule, isBellDue } from './utils/schedule'
 import {
 	MIN_VISIBLE_PROGRESS,
 	TRANSITION_IN_MS,
@@ -53,8 +54,8 @@ const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
 const isOpeningBellEnabled = computed(() => store.state.openingBell)
 const roundDuration = computed(() => store.state.roundDuration)
 const pauseDuration = computed(() => getPauseDuration())
-let timerStart = 0
-let isPause = false
+let prevSchedule = getTimerSchedule(0, roundDuration.value, pauseDuration.value)
+let prevElapsedTotal = 0
 
 function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	const ctx = canvas.getContext('2d')
@@ -101,13 +102,15 @@ onMounted(() => {
 
 	requestWakeLock()
 
-	const { start, stop } = useRaf((elapsed) => {
-		if (!timerStart) {
-			timerStart = Date.now()
-		}
+	const { start } = useRaf((elapsedTotal) => {
+		const schedule = getTimerSchedule(elapsedTotal, roundDuration.value, pauseDuration.value)
+		const isDue = isBellDue(prevSchedule, schedule, elapsedTotal - prevElapsedTotal)
+		const { isPause, phaseElapsed, phaseDuration } = schedule
 
-		const elapsedTotal = Date.now() - timerStart
-		store.actions.setTimerElapsed(elapsedTotal)
+		prevSchedule = schedule
+		prevElapsedTotal = elapsedTotal
+		// The session clock shows whole seconds, and an equal value triggers no update.
+		store.actions.setTimerElapsed(floorToSecond(elapsedTotal))
 
 		drawBackground({ ctx, img: backgroundImage })
 		drawCircle({
@@ -117,15 +120,14 @@ onMounted(() => {
 			ctx,
 		})
 
-		const phaseDuration = isPause ? pauseDuration.value : roundDuration.value - pauseDuration.value
-		const progress = elapsed / phaseDuration
+		const progress = phaseElapsed / phaseDuration
 		// begin arc from top (-Math.PI / 2 = -1.57) and end at the top (Math.PI * 2 - Math.PI / 2 = 4.71)
 		let startAngle = -mPI2
 		const endAngle = m2PI * progress + -mPI2
 
 		// calc rewinding angle from startAngle
-		if (elapsed > phaseDuration - REWIND_DURATION_MS) {
-			const elapsedRewind = Math.min(REWIND_DURATION_MS, elapsed - phaseDuration + REWIND_DURATION_MS)
+		if (phaseElapsed > phaseDuration - REWIND_DURATION_MS) {
+			const elapsedRewind = Math.min(REWIND_DURATION_MS, phaseElapsed - phaseDuration + REWIND_DURATION_MS)
 			const reverseProgress = 1 - elapsedRewind / REWIND_DURATION_MS
 			const reverseProgressEase = Math.max(easeInOutQuint(reverseProgress), MIN_VISIBLE_PROGRESS)
 
@@ -138,17 +140,17 @@ onMounted(() => {
 		drawCircle({ circle, startAngle, endAngle, ctx })
 		drawPoint({ circle, angle: endAngle, ctx })
 
-		if (elapsed >= phaseDuration) {
+		if (isDue) {
 			playAudio(audio.defaultBowl)
 
-			const isPauseNext = !isPause && pauseDuration.value > 0
+			const isPauseEnd = !isPause && pauseDuration.value > 0
 
 			const bellLabel = (() => {
-				if (isPause) {
+				if (isPauseEnd) {
 					return 'Bell (pause end)'
 				}
 
-				if (isPauseNext) {
+				if (isPause) {
 					return 'Bell (pause start)'
 				}
 
@@ -157,11 +159,11 @@ onMounted(() => {
 
 			const notificationTitle = 'Sati Bell'
 			const notificationBody = (() => {
-				if (isPause) {
+				if (isPauseEnd) {
 					return 'Carry on, with awareness.'
 				}
 
-				if (isPauseNext) {
+				if (isPause) {
 					const pauseMins = msToMins(pauseDuration.value)
 
 					return `Pause here, ${pauseMins} ${pauseMins === 1 ? 'minute' : 'minutes'}.`
@@ -178,11 +180,6 @@ onMounted(() => {
 			})
 
 			sendNotification(notificationTitle, notificationBody)
-
-			isPause = isPauseNext
-
-			stop()
-			start()
 		}
 	})
 
