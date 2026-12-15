@@ -32,6 +32,6 @@ export const MAX_TICK_GAP_MS = 90000
  * A bell is due when a phase ended between the previous tick and this tick.
  * A phase end during sleep gets no bell.
  */
-export function isBellDue(prev: TimerSchedule, next: TimerSchedule, tickGap: number) {
-	return next.boundaryCount > prev.boundaryCount && tickGap <= MAX_TICK_GAP_MS
+export function isBellDue(prev: TimerSchedule, next: TimerSchedule, deltaTime: number) {
+	return next.boundaryCount > prev.boundaryCount && deltaTime <= MAX_TICK_GAP_MS
 }

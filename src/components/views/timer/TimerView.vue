@@ -10,7 +10,7 @@ import { sendNotification } from '@/support/notification'
 import { updateThemeColorMeta } from '@/support/dom'
 
 import { useLayoutSize } from '@/composables/useLayoutSize'
-import { useRaf } from '@/composables/useRaf'
+import { useTicker } from '@/composables/useTicker'
 import { useOverlay, OverlayName } from '@/composables/global/useOverlay'
 import { useEventListener } from '@/composables/useEventListener'
 import { useCountDown } from '@/composables/global/useCountDown'
@@ -47,13 +47,11 @@ const { addOverlay, isOverlayActive } = useOverlay()
 const { time: countDownTime, startTimer } = useCountDown()
 
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
-const sessionElapsed = ref(0)
+const sessionClock = ref(0)
 
 const isOpeningBellEnabled = computed(() => store.state.openingBell)
 const roundDuration = computed(() => store.state.roundDuration)
 const pauseDuration = computed(() => getPauseDuration())
-let prevSchedule = getTimerSchedule(0, roundDuration.value, pauseDuration.value)
-let prevElapsedTotal = 0
 
 function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	const ctx = canvas.getContext('2d')
@@ -79,7 +77,7 @@ function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	return ctx
 }
 
-// The static layer holds the background and the ring track. Each frame copies it, because it changes only
+// The static layer holds the background and the ring track. Each tick copies it, because it changes only
 // with the layout size.
 const staticLayer = document.createElement('canvas')
 
@@ -104,15 +102,14 @@ onMounted(() => {
 	trackView('Timer')
 	requestWakeLock()
 
-	const { start } = useRaf((elapsedTotal) => {
-		const schedule = getTimerSchedule(elapsedTotal, roundDuration.value, pauseDuration.value)
-		const isDue = isBellDue(prevSchedule, schedule, elapsedTotal - prevElapsedTotal)
+	const { start } = useTicker((sessionElapsed, deltaTime) => {
+		const schedule = getTimerSchedule(sessionElapsed, roundDuration.value, pauseDuration.value)
+		const prevSchedule = getTimerSchedule(sessionElapsed - deltaTime, roundDuration.value, pauseDuration.value)
+		const isDue = isBellDue(prevSchedule, schedule, deltaTime)
 		const { isPause, phaseElapsed, phaseDuration } = schedule
 
-		prevSchedule = schedule
-		prevElapsedTotal = elapsedTotal
 		// The session clock shows whole seconds, and an equal value triggers no update.
-		sessionElapsed.value = floorToSecond(elapsedTotal)
+		sessionClock.value = floorToSecond(sessionElapsed)
 
 		if (phaseDuration - phaseElapsed < BELL_WAKE_LEAD) {
 			wakeAudioOutput(audio.defaultBowl)
@@ -136,7 +133,7 @@ onMounted(() => {
 
 		const arc = {
 			...ring,
-			opacity: Math.min(elapsedTotal / TRANSITION_IN_MS, 1),
+			opacity: Math.min(sessionElapsed / TRANSITION_IN_MS, 1),
 			color: isPause ? PAUSE_ARC_COLOR : ARC_COLOR,
 		}
 
@@ -244,7 +241,7 @@ onBeforeUnmount(() => {
 		<canvas ref="canvas" class="canvas" />
 
 		<AppOverlayTransition>
-			<TimerOverlay v-if="isOverlayActive(OverlayName.Timer)" :elapsed="sessionElapsed" />
+			<TimerOverlay v-if="isOverlayActive(OverlayName.Timer)" :clock="sessionClock" />
 		</AppOverlayTransition>
 
 		<AppOverlayTransition>
