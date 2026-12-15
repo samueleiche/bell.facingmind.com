@@ -11,7 +11,6 @@ const pauseDurationCache = Number(storage.fetch('pauseDuration')) || 0
 
 const state = reactive({
 	roundDuration: roundDurationCache || 60000,
-	timerElapsed: 0,
 	reducedMotion: prefersReducedMotionCache ? prefersReducedMotionCache === 'true' : prefersReducedMotion,
 	openingBell: openingBellCache ? openingBellCache === 'true' : true,
 	pauseDuration: pauseDurationCache,
@@ -22,9 +21,6 @@ const actions = {
 	setRoundDuration(value: number) {
 		state.roundDuration = value
 		storage.store('roundDuration', String(value))
-	},
-	setTimerElapsed(value: number) {
-		state.timerElapsed = value
 	},
 	toggleReducedMotion() {
 		state.reducedMotion = !state.reducedMotion

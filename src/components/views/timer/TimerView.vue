@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { onMounted, onBeforeUnmount, watchPostEffect, computed, useTemplateRef } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watchPostEffect, computed, useTemplateRef } from 'vue'
 
 import { store } from '@/support/store'
 import { audio, playAudio, stopAudio, wakeAudioOutput } from '@/support/audio'
@@ -47,6 +47,7 @@ const { addOverlay, removeOverlay, isOverlayActive } = useOverlay()
 const { time: countDownTime, startTimer } = useCountDown()
 
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
+const sessionElapsed = ref(0)
 
 const isOpeningBellEnabled = computed(() => store.state.openingBell)
 const roundDuration = computed(() => store.state.roundDuration)
@@ -111,7 +112,7 @@ onMounted(() => {
 		prevSchedule = schedule
 		prevElapsedTotal = elapsedTotal
 		// The session clock shows whole seconds, and an equal value triggers no update.
-		store.actions.setTimerElapsed(floorToSecond(elapsedTotal))
+		sessionElapsed.value = floorToSecond(elapsedTotal)
 
 		if (phaseDuration - phaseElapsed < BELL_WAKE_LEAD) {
 			wakeAudioOutput(audio.defaultBowl)
@@ -242,7 +243,6 @@ onBeforeUnmount(() => {
 	try {
 		stopAudio()
 		releaseWakeLock()
-		store.actions.setTimerElapsed(0)
 	} catch (err) {
 		console.error(err)
 	}
@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
 		<canvas ref="canvas" class="canvas" />
 
 		<AppOverlayTransition>
-			<TimerOverlay v-if="isOverlayActive(OverlayName.Timer)" />
+			<TimerOverlay v-if="isOverlayActive(OverlayName.Timer)" :elapsed="sessionElapsed" />
 		</AppOverlayTransition>
 
 		<AppOverlayTransition>

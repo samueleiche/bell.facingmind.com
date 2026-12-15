@@ -13,6 +13,10 @@ import AppOverlay from '@/components/app/AppOverlay.vue'
 
 import { getPauseDuration } from '../utils/pause'
 
+const props = defineProps<{
+	elapsed: number
+}>()
+
 const { transitionToView, AppView } = useViewController()
 const { removeOverlay } = useOverlay()
 
@@ -34,8 +38,7 @@ const pauseLabel = computed(() => {
 })
 
 const totalElapsedTime = computed(() => {
-	const elapsedTime = store.state.timerElapsed
-	return new Date(elapsedTime).toISOString().substring(11, 19)
+	return new Date(props.elapsed).toISOString().substring(11, 19)
 })
 
 function onStop(event: MouseEvent) {
