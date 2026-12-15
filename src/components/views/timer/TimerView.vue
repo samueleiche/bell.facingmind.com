@@ -43,7 +43,7 @@ const ring = {
 updateThemeColorMeta('#000000')
 
 const { layoutWidth, layoutHeight } = useLayoutSize()
-const { addOverlay, removeOverlay, isOverlayActive } = useOverlay()
+const { addOverlay, isOverlayActive } = useOverlay()
 const { time: countDownTime, startTimer } = useCountDown()
 
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
@@ -229,16 +229,6 @@ watchPostEffect(() => {
 	drawStaticLayer(setupCanvas(canvasRef.value))
 })
 
-watchPostEffect(() => {
-	if (countDownTime.value > 0 && !isOverlayActive(OverlayName.CountDown)) {
-		addOverlay(OverlayName.CountDown)
-	}
-
-	if (countDownTime.value < 0) {
-		removeOverlay(OverlayName.CountDown)
-	}
-})
-
 onBeforeUnmount(() => {
 	try {
 		stopAudio()
@@ -258,7 +248,7 @@ onBeforeUnmount(() => {
 		</AppOverlayTransition>
 
 		<AppOverlayTransition>
-			<CountDownOverlay v-if="isOverlayActive(OverlayName.CountDown)" />
+			<CountDownOverlay v-if="countDownTime > 0" />
 		</AppOverlayTransition>
 	</AppLayout>
 </template>

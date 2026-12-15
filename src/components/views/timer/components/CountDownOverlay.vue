@@ -8,7 +8,7 @@ const { time, clearTimer } = useCountDown()
 const { transitionToView, AppView } = useViewController()
 
 const countDownTime = computed(() => {
-	return time.value > -1 ? String(time.value) : ''
+	return time.value > 0 ? String(time.value) : ''
 })
 
 function onCancel() {
