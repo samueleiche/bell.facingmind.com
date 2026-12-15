@@ -1,4 +1,4 @@
-import { tryOnScopeDispose } from '@/support/vue'
+import { onScopeDispose } from 'vue'
 import { isDocumentVisible, noop } from '@/support/utils'
 import { useEventListener } from './useEventListener'
 
@@ -61,7 +61,7 @@ export function useTicker(callback: (elapsed: number, deltaTime: number) => void
 		isRunning = false
 	}
 
-	tryOnScopeDispose(stop)
+	onScopeDispose(stop, true)
 
-	return { start }
+	return { start, stop }
 }

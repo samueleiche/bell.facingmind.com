@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getTimerSchedule, isBellDue } from './schedule'
+import { getTimerSchedule, isBellDue, MAX_DELTA_TIME_MS } from './schedule'
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
@@ -99,13 +99,9 @@ describe('getTimerSchedule', () => {
 
 describe('isBellDue', () => {
 	const TICK = 16
-	const MAX_DELTA_TIME = 90 * SECOND
 
 	function isDueAt(elapsed: number, deltaTime: number, pauseDuration = 0) {
-		const prev = getTimerSchedule(elapsed - deltaTime, ROUND, pauseDuration)
-		const next = getTimerSchedule(elapsed, ROUND, pauseDuration)
-
-		return isBellDue(prev, next, deltaTime)
+		return isBellDue(elapsed, deltaTime, ROUND, pauseDuration)
 	}
 
 	it('is not due when both ticks are in the same phase', () => {
@@ -135,19 +131,20 @@ describe('isBellDue', () => {
 	})
 
 	it('is due after the longest gap of a hidden page', () => {
-		expect(isDueAt(ROUND + MINUTE, MAX_DELTA_TIME)).toBe(true)
+		expect(isDueAt(ROUND + MINUTE, MAX_DELTA_TIME_MS)).toBe(true)
 	})
 
 	it('is not due after a longer gap, because the device was asleep', () => {
-		expect(isDueAt(ROUND + MINUTE, MAX_DELTA_TIME + 1)).toBe(false)
+		expect(isDueAt(ROUND + MINUTE, MAX_DELTA_TIME_MS + 1)).toBe(false)
 	})
 
 	it('is due once when one tick passes more than one phase end', () => {
 		const pauseStart = ROUND - MINUTE
-		const prev = getTimerSchedule(pauseStart - SECOND, ROUND, MINUTE)
-		const next = getTimerSchedule(pauseStart - SECOND + MAX_DELTA_TIME, ROUND, MINUTE)
+		const elapsed = pauseStart - SECOND + MAX_DELTA_TIME_MS
+		const prev = getTimerSchedule(elapsed - MAX_DELTA_TIME_MS, ROUND, MINUTE)
+		const next = getTimerSchedule(elapsed, ROUND, MINUTE)
 
 		expect(next.phaseEndCount - prev.phaseEndCount).toBe(2)
-		expect(isBellDue(prev, next, MAX_DELTA_TIME)).toBe(true)
+		expect(isDueAt(elapsed, MAX_DELTA_TIME_MS, MINUTE)).toBe(true)
 	})
 })

@@ -16,7 +16,7 @@ describe('useTicker', () => {
 
 		app = testApp
 
-		return { callback, start: result.start }
+		return { callback, start: result.start, stop: result.stop }
 	}
 
 	function unmount() {
@@ -70,6 +70,35 @@ describe('useTicker', () => {
 			[FRAME, FRAME],
 			[2 * FRAME, FRAME],
 		])
+	})
+
+	it('stops the ticks, and starts the elapsed time again after a restart', () => {
+		const { callback, start, stop } = setup()
+
+		start()
+		vi.advanceTimersByTime(3 * FRAME)
+		stop()
+		vi.advanceTimersByTime(10 * FRAME)
+
+		expect(callback).toHaveBeenCalledTimes(3)
+
+		start()
+		vi.advanceTimersByTime(2 * FRAME)
+
+		expect(callback.mock.calls.slice(3)).toEqual([
+			[0, 0],
+			[FRAME, FRAME],
+		])
+	})
+
+	it('stops when the callback calls stop', () => {
+		const { callback, start, stop } = setup()
+
+		callback.mockImplementation(stop)
+		start()
+		vi.advanceTimersByTime(10 * FRAME)
+
+		expect(callback).toHaveBeenCalledTimes(1)
 	})
 
 	it('reads the elapsed time from the clock, so a sleep gives one long delta time', () => {

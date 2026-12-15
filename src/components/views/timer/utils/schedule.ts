@@ -26,12 +26,15 @@ export function getTimerSchedule(elapsed: number, roundDuration: number, pauseDu
 }
 
 // A hidden page can get a tick only once per minute. A longer gap means the device was asleep.
-const MAX_DELTA_TIME_MS = 90000
+export const MAX_DELTA_TIME_MS = 90000
 
 /**
  * A bell is due when a phase ended between the previous tick and this tick.
  * A phase end during sleep gets no bell.
  */
-export function isBellDue(prev: TimerSchedule, next: TimerSchedule, deltaTime: number) {
+export function isBellDue(elapsed: number, deltaTime: number, roundDuration: number, pauseDuration: number) {
+	const prev = getTimerSchedule(elapsed - deltaTime, roundDuration, pauseDuration)
+	const next = getTimerSchedule(elapsed, roundDuration, pauseDuration)
+
 	return next.phaseEndCount > prev.phaseEndCount && deltaTime <= MAX_DELTA_TIME_MS
 }

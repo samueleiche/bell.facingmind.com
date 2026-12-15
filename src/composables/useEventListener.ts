@@ -1,4 +1,4 @@
-import { tryOnScopeDispose } from '@/support/vue'
+import { onScopeDispose } from 'vue'
 
 export function useEventListener(
 	target: EventTarget,
@@ -8,7 +8,7 @@ export function useEventListener(
 ) {
 	target.addEventListener(event, listener, options)
 
-	tryOnScopeDispose(() => {
+	onScopeDispose(() => {
 		target.removeEventListener(event, listener, options)
-	})
+	}, true)
 }
