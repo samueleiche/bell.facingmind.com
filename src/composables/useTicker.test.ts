@@ -1,23 +1,27 @@
-import { effectScope, type EffectScope } from 'vue'
+import type { App } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useTicker } from './useTicker'
+import { withSetup } from '@/testUtils/withSetup'
 
 const FRAME = 16
 const MINUTE = 60_000
 
 describe('useTicker', () => {
-	let scope: EffectScope
+	let app: App | undefined
 	let visibility: DocumentVisibilityState
 
 	function setup() {
 		const callback = vi.fn<(elapsed: number, deltaTime: number) => void>()
-		const ticker = scope.run(() => useTicker(callback))
+		const { result, testApp } = withSetup(() => useTicker(callback))
 
-		if (!ticker) {
-			throw new Error('The scope is not active')
-		}
+		app = testApp
 
-		return { callback, start: ticker.start }
+		return { callback, start: result.start }
+	}
+
+	function unmount() {
+		app?.unmount()
+		app = undefined
 	}
 
 	function setVisibility(state: DocumentVisibilityState) {
@@ -29,11 +33,10 @@ describe('useTicker', () => {
 		vi.useFakeTimers()
 		visibility = 'visible'
 		vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
-		scope = effectScope()
 	})
 
 	afterEach(() => {
-		scope.stop()
+		unmount()
 		vi.restoreAllMocks()
 		vi.useRealTimers()
 	})
@@ -97,13 +100,13 @@ describe('useTicker', () => {
 		start()
 		vi.advanceTimersByTime(FRAME)
 
-		const requestAnimationFrame = vi.spyOn(window, 'requestAnimationFrame')
+		const frameSpy = vi.spyOn(window, 'requestAnimationFrame')
 
 		setVisibility('hidden')
 		vi.advanceTimersByTime(3 * FRAME)
 
 		expect(callback).toHaveBeenCalledTimes(4)
-		expect(requestAnimationFrame).not.toHaveBeenCalled()
+		expect(frameSpy).not.toHaveBeenCalled()
 	})
 
 	it('ticks with animation frames again when the page is visible again', () => {
@@ -113,13 +116,13 @@ describe('useTicker', () => {
 		setVisibility('hidden')
 		vi.advanceTimersByTime(2 * FRAME)
 
-		const setTimeout = vi.spyOn(window, 'setTimeout')
+		const timeoutSpy = vi.spyOn(window, 'setTimeout')
 
 		setVisibility('visible')
 		vi.advanceTimersByTime(2 * FRAME)
 
 		expect(callback).toHaveBeenCalledTimes(4)
-		expect(setTimeout).not.toHaveBeenCalled()
+		expect(timeoutSpy).not.toHaveBeenCalled()
 	})
 
 	it('does not start on a visibility change', () => {
@@ -132,23 +135,23 @@ describe('useTicker', () => {
 		expect(callback).not.toHaveBeenCalled()
 	})
 
-	it('stops when the scope is disposed', () => {
+	it('stops when the component unmounts', () => {
 		const { callback, start } = setup()
 
 		start()
 		vi.advanceTimersByTime(2 * FRAME)
-		scope.stop()
+		unmount()
 		vi.advanceTimersByTime(10 * FRAME)
 
 		expect(callback).toHaveBeenCalledTimes(2)
 	})
 
-	it('stays stopped on a visibility change after the scope is disposed', () => {
+	it('stays stopped on a visibility change after the component unmounts', () => {
 		const { callback, start } = setup()
 
 		start()
 		vi.advanceTimersByTime(FRAME)
-		scope.stop()
+		unmount()
 		setVisibility('hidden')
 		setVisibility('visible')
 		vi.advanceTimersByTime(10 * FRAME)
