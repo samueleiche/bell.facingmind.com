@@ -20,7 +20,7 @@ import AppOverlayTransition from '@/components/app/AppOverlayTransition.vue'
 import TimerOverlay from './components/TimerOverlay.vue'
 import CountDownOverlay from './components/CountDownOverlay.vue'
 
-import { drawCircle, drawPoint, drawBackground } from './utils/canvas'
+import { drawArc, drawArcTip, drawBackground } from './utils/canvas'
 import { getPauseDuration } from './utils/pause'
 import { getTimerSchedule, isBellDue } from './utils/schedule'
 import {
@@ -28,19 +28,15 @@ import {
 	TRANSITION_IN_MS,
 	REWIND_DURATION_MS,
 	BELL_WAKE_LEAD,
-	CIRCLE_COLOR,
-	PAUSE_CIRCLE_COLOR,
-	CIRCLE_BACKGROUND_COLOR,
+	ARC_COLOR,
+	PAUSE_ARC_COLOR,
+	RING_TRACK_COLOR,
 	backgroundImage,
 } from './utils/config'
 
-const circle = {
-	baseRadius: 100,
-	radius: 0,
-	baseWidth: 8,
-	width: 0,
-	color: CIRCLE_COLOR,
-	opacity: 1,
+const ring = {
+	radius: 100,
+	width: 8,
 	center: { x: 0, y: 0 },
 }
 
@@ -58,19 +54,19 @@ const pauseDuration = computed(() => getPauseDuration())
 let prevSchedule = getTimerSchedule(0, roundDuration.value, pauseDuration.value)
 let prevElapsedTotal = 0
 
-function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	const ctx = canvas.getContext('2d')
 
 	if (!ctx) {
 		throw new Error('Canvas context error')
 	}
 
-	const dpr = window.devicePixelRatio
+	return ctx
+}
 
-	circle.center.x = layoutWidth.value / 2
-	circle.center.y = layoutHeight.value / 2
-	circle.radius = circle.baseRadius
-	circle.width = circle.baseWidth
+function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+	const ctx = getContext(canvas)
+	const dpr = window.devicePixelRatio
 
 	canvas.width = Math.round(layoutWidth.value * dpr)
 	canvas.height = Math.round(layoutHeight.value * dpr)
@@ -82,6 +78,19 @@ function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	return ctx
 }
 
+// The static layer holds the background and the ring track. Each frame copies it, because it changes only
+// with the layout size.
+const staticLayer = document.createElement('canvas')
+
+function drawStaticLayer(ctx: CanvasRenderingContext2D) {
+	const transform = ctx.getTransform()
+
+	// The two canvases have the same pixel size, so the copy needs no scale.
+	ctx.resetTransform()
+	ctx.drawImage(staticLayer, 0, 0)
+	ctx.setTransform(transform)
+}
+
 onMounted(() => {
 	const canvas = canvasRef.value
 
@@ -89,18 +98,9 @@ onMounted(() => {
 		throw new Error('Canvas error')
 	}
 
-	const ctx = setupCanvas(canvas)
+	const ctx = getContext(canvas)
 
 	trackView('Timer')
-
-	drawBackground({ ctx, img: backgroundImage })
-	drawCircle({
-		circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
-		startAngle: 0,
-		endAngle: m2PI,
-		ctx,
-	})
-
 	requestWakeLock()
 
 	const { start } = useRaf((elapsedTotal) => {
@@ -117,13 +117,7 @@ onMounted(() => {
 			wakeAudioOutput(audio.defaultBowl)
 		}
 
-		drawBackground({ ctx, img: backgroundImage })
-		drawCircle({
-			circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
-			startAngle: 0,
-			endAngle: m2PI,
-			ctx,
-		})
+		drawStaticLayer(ctx)
 
 		const progress = phaseElapsed / phaseDuration
 		// begin arc from top (-Math.PI / 2 = -1.57) and end at the top (Math.PI * 2 - Math.PI / 2 = 4.71)
@@ -139,11 +133,14 @@ onMounted(() => {
 			startAngle = Math.min(-m2PI * reverseProgressEase - mPI2 + m2PI, endAngle)
 		}
 
-		// draw progress circle
-		circle.opacity = Math.min(elapsedTotal / TRANSITION_IN_MS, 1)
-		circle.color = isPause ? PAUSE_CIRCLE_COLOR : CIRCLE_COLOR
-		drawCircle({ circle, startAngle, endAngle, ctx })
-		drawPoint({ circle, angle: endAngle, ctx })
+		const arc = {
+			...ring,
+			opacity: Math.min(elapsedTotal / TRANSITION_IN_MS, 1),
+			color: isPause ? PAUSE_ARC_COLOR : ARC_COLOR,
+		}
+
+		drawArc({ ring: arc, startAngle, endAngle, ctx })
+		drawArcTip({ ring: arc, angle: endAngle, ctx })
 
 		if (isDue) {
 			playAudio(audio.defaultBowl)
@@ -188,7 +185,7 @@ onMounted(() => {
 		}
 	})
 
-	useEventListener(ctx.canvas, 'click', () => {
+	useEventListener(canvas, 'click', () => {
 		addOverlay(OverlayName.Timer)
 	})
 
@@ -220,15 +217,15 @@ watchPostEffect(() => {
 		return
 	}
 
-	const ctx = setupCanvas(canvasRef.value)
+	const view = { width: layoutWidth.value, height: layoutHeight.value }
+	const layerCtx = setupCanvas(staticLayer)
 
-	drawBackground({ ctx, img: backgroundImage })
-	drawCircle({
-		circle: { ...circle, opacity: 1, color: CIRCLE_BACKGROUND_COLOR },
-		startAngle: 0,
-		endAngle: m2PI,
-		ctx,
-	})
+	ring.center = { x: view.width / 2, y: view.height / 2 }
+
+	drawBackground({ ctx: layerCtx, img: backgroundImage, view })
+	drawArc({ ring: { ...ring, opacity: 1, color: RING_TRACK_COLOR }, ctx: layerCtx })
+
+	drawStaticLayer(setupCanvas(canvasRef.value))
 })
 
 watchPostEffect(() => {

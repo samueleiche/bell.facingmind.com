@@ -1,6 +1,6 @@
 import { m2PI } from '@/support/utils'
 
-interface Circle {
+interface Ring {
 	radius: number
 	color: string
 	opacity: number
@@ -11,65 +11,47 @@ interface Circle {
 	}
 }
 
-export function drawCircle({
-	circle,
-	startAngle,
-	endAngle,
+interface View {
+	width: number
+	height: number
+}
+
+export function drawArc({
+	ring,
+	startAngle = 0,
+	endAngle = m2PI,
 	ctx,
 }: {
-	circle: Circle
-	startAngle: number
-	endAngle: number
+	ring: Ring
+	startAngle?: number
+	endAngle?: number
 	ctx: CanvasRenderingContext2D
 }) {
-	const color = circle.color.substring(0, circle.color.length - 1) + ', ' + circle.opacity + ')'
-
 	ctx.beginPath()
-	ctx.arc(circle.center.x, circle.center.y, circle.radius, startAngle, endAngle)
-	ctx.lineWidth = circle.width
+	ctx.arc(ring.center.x, ring.center.y, ring.radius, startAngle, endAngle)
+	ctx.lineWidth = ring.width
 	ctx.lineCap = 'round'
-	ctx.strokeStyle = color
+	ctx.strokeStyle = ring.color
+	ctx.globalAlpha = ring.opacity
 	ctx.stroke()
+	ctx.globalAlpha = 1
 }
 
-export function drawPoint({ circle, angle, ctx }: { circle: Circle; angle: number; ctx: CanvasRenderingContext2D }) {
-	const x = circle.center.x + circle.radius * Math.cos(angle)
-	const y = circle.center.y + circle.radius * Math.sin(angle)
+export function drawArcTip({ ring, angle, ctx }: { ring: Ring; angle: number; ctx: CanvasRenderingContext2D }) {
+	const center = {
+		x: ring.center.x + ring.radius * Math.cos(angle),
+		y: ring.center.y + ring.radius * Math.sin(angle),
+	}
 
-	drawCircle({
-		circle: {
-			radius: 2,
-			color: circle.color,
-			opacity: circle.opacity,
-			width: 12,
-			center: { x, y },
-		},
-		startAngle: 0,
-		endAngle: m2PI,
-		ctx,
-	})
-	drawCircle({
-		circle: {
-			radius: 6,
-			color: circle.color,
-			opacity: Math.min(circle.opacity / (1 / 0.15), 0.15),
-			width: 20,
-			center: { x, y },
-		},
-		startAngle: 0,
-		endAngle: m2PI,
-		ctx,
-	})
+	drawArc({ ring: { ...ring, radius: 2, width: 12, center }, ctx })
+	drawArc({ ring: { ...ring, radius: 6, width: 20, center, opacity: ring.opacity * 0.15 }, ctx })
 }
 
-function drawGradient({ ctx }: { ctx: CanvasRenderingContext2D }) {
-	const width = ctx.canvas.width / window.devicePixelRatio
-	const height = ctx.canvas.height / window.devicePixelRatio
-	const centerX = width / 2
-	const centerY = height / 2
-	const outerRadius = Math.sqrt(width * width + height * height) / 2
-	const innerRadius = 0
-	const gradient = ctx.createRadialGradient(centerX, centerY, innerRadius, centerX, centerY, outerRadius)
+function drawGradient(ctx: CanvasRenderingContext2D, view: View) {
+	const centerX = view.width / 2
+	const centerY = view.height / 2
+	const outerRadius = Math.hypot(view.width, view.height) / 2
+	const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, outerRadius)
 
 	gradient.addColorStop(0, 'rgba(0, 0, 0, 0.8)')
 	gradient.addColorStop(0.1, 'rgba(0, 0, 0, 0.8)')
@@ -79,29 +61,35 @@ function drawGradient({ ctx }: { ctx: CanvasRenderingContext2D }) {
 	gradient.addColorStop(1, 'rgba(0, 0, 0, 0.1)')
 
 	ctx.fillStyle = gradient
-	ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+	ctx.fillRect(0, 0, view.width, view.height)
 }
 
-function drawBackgroundImage({ img, ctx }: { img: HTMLImageElement; ctx: CanvasRenderingContext2D }) {
-	const screenWidth = window.innerWidth
-	const screenHeight = window.innerHeight
+function drawBackgroundImage(ctx: CanvasRenderingContext2D, img: HTMLImageElement, view: View) {
 	const imgRatio = img.height / img.width
-	const winRatio = screenHeight / screenWidth
+	const viewRatio = view.height / view.width
 
-	if (imgRatio > winRatio) {
-		const height = screenWidth * imgRatio
-		ctx.drawImage(img, 0, (screenHeight - height) / 2, screenWidth, height)
+	if (imgRatio > viewRatio) {
+		const height = view.width * imgRatio
+		ctx.drawImage(img, 0, (view.height - height) / 2, view.width, height)
 	} else {
-		const width = (screenWidth * winRatio) / imgRatio
-		ctx.drawImage(img, (screenWidth - width) / 2, 0, width, screenHeight)
+		const width = (view.width * viewRatio) / imgRatio
+		ctx.drawImage(img, (view.width - width) / 2, 0, width, view.height)
 	}
 }
 
-export function drawBackground({ ctx, img }: { ctx: CanvasRenderingContext2D; img: HTMLImageElement }) {
+export function drawBackground({
+	ctx,
+	img,
+	view,
+}: {
+	ctx: CanvasRenderingContext2D
+	img: HTMLImageElement
+	view: View
+}) {
 	if (!img.complete) {
 		return
 	}
 
-	drawBackgroundImage({ ctx, img })
-	drawGradient({ ctx })
+	drawBackgroundImage(ctx, img, view)
+	drawGradient(ctx, view)
 }
