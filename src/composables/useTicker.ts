@@ -2,14 +2,14 @@ import { onScopeDispose } from 'vue'
 import { isDocumentVisible, noop } from '@/support/utils'
 import { useEventListener } from './useEventListener'
 
-/** Calls `callback` on each tick with the time since the start and the time since the previous tick. */
+/** Calls `callback` on each tick. */
 export function useTicker(callback: (elapsed: number, deltaTime: number) => void) {
 	let isRunning = false
 	let startTime = null as number | null
 	let prevElapsed = 0
 	let cancelPendingTick = noop
 
-	// The browser pauses rAF in a hidden page, so a hidden page ticks with setTimeout.
+	// The browser pauses rAF in a hidden page.
 	function scheduleTick() {
 		if (isDocumentVisible()) {
 			const id = window.requestAnimationFrame(tick)

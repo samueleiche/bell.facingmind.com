@@ -84,8 +84,7 @@ function setupCanvas(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	return ctx
 }
 
-// The static layer holds the background and the ring track. Each tick copies it,
-// because it changes only with the layout size.
+// The background and the ring track. They change only with the layout size.
 const staticLayer = document.createElement('canvas')
 
 function drawStaticLayer(ctx: CanvasRenderingContext2D) {

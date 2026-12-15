@@ -62,7 +62,7 @@ class FakeAudioContext {
 	}
 }
 
-// The module keeps its elements and its audio context, so each test imports a new copy of it.
+// The module keeps state, so each test imports a new copy.
 async function setup() {
 	const { audio, loadAudio, playWakeAudio, stopAudio } = await import('./audio')
 

@@ -35,12 +35,12 @@ export async function cacheAudio(sources: string[]): Promise<void> {
 	}
 }
 
-// Some output devices power down on silence, and then cut the start of the next sound.
-// A copy of the sound at this gain is too quiet to hear and wakes the device.
+// Some output devices power down on silence and cut the start of the next sound.
+// A copy of the sound at this gain wakes the device and is too quiet to hear.
 const WAKE_AUDIO_GAIN = 0.001
 const wakeAudio = new Map<HTMLAudioElement, HTMLAudioElement>()
 
-// The gain node sets the level, because iOS ignores the volume of an element.
+// iOS ignores the volume of an element.
 function createWakeAudio(source: string) {
 	const wakeAudioElement = new Audio(source)
 	const gain = context.createGain()
@@ -52,7 +52,7 @@ function createWakeAudio(source: string) {
 	return wakeAudioElement
 }
 
-/** Call this a few seconds before the sound is due. */
+/** Call this shortly before the sound is due. */
 export function playWakeAudio(audioElement?: HTMLAudioElement) {
 	const wakeAudioElement = audioElement && wakeAudio.get(audioElement)
 
@@ -65,10 +65,7 @@ export function playWakeAudio(audioElement?: HTMLAudioElement) {
 	})
 }
 
-/**
- * Call this in an event handler. A browser lets audio and the context start only on user interaction,
- * and iOS plays an element on demand only when it was loaded there.
- */
+/** Call this in an event handler. Browsers unlock audio only on user interaction, and iOS does so per element. */
 export async function loadAudio(data: { [key: string]: string }): Promise<void> {
 	for (const name in data) {
 		if (!audio[name]) {

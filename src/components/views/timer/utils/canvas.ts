@@ -1,8 +1,7 @@
 import { easeInOutQuint, m2PI, mPI2 } from '@/support/utils'
 
 const REWIND_DURATION_MS = 2000
-// The rewind keeps this fraction of the ring as arc, so the arc does not flicker at 0.
-const MIN_ARC_FRACTION = 0.0005
+const MIN_ARC_FRACTION = 0.0005 // A smaller arc flickers
 
 interface Ring {
 	radius: number
@@ -20,7 +19,7 @@ interface View {
 	height: number
 }
 
-/** The arc starts at the top of the ring. Near the phase end, its start rewinds to its end. */
+/** Near the phase end, the arc start rewinds to the arc end. */
 export function getArcAngles(phaseElapsed: number, phaseDuration: number) {
 	const endAngle = m2PI * (phaseElapsed / phaseDuration) - mPI2
 	const rewindElapsed = phaseElapsed - (phaseDuration - REWIND_DURATION_MS)
