@@ -1,5 +1,7 @@
 export const audio: Record<string, HTMLAudioElement> = {}
 
+const context = new AudioContext()
+
 // must match the cacheName of the audio route in vite.config.ts
 const AUDIO_CACHE_NAME = 'audio'
 
@@ -33,43 +35,67 @@ export async function cacheAudio(sources: string[]): Promise<void> {
 	}
 }
 
-export function loadAudio(data: { [key: string]: string }): Promise<void> {
-	// call this in an event handler to load audio on user interaction
-	// and store it to play later (required for playing on demand on iOS)
-	return new Promise((resolve, reject) => {
-		try {
-			for (const sourceName in data) {
-				if (!audio[sourceName]) {
-					const source = data[sourceName]
-					const audioElement = new Audio(source)
-					audio[sourceName] = audioElement
-				}
+// Some output devices power down on silence and cut the start of the next sound.
+// A copy of the sound at this gain wakes the device and is too quiet to hear.
+const WAKE_AUDIO_GAIN = 0.001
+const wakeAudio = new Map<HTMLAudioElement, HTMLAudioElement>()
 
-				audio[sourceName].load()
-			}
+// iOS ignores the volume of an element.
+function createWakeAudio(source: string) {
+	const wakeAudioElement = new Audio(source)
+	const gain = context.createGain()
 
-			resolve()
-		} catch (error) {
-			reject(error instanceof Error ? error : new Error(String(error)))
+	gain.gain.value = WAKE_AUDIO_GAIN
+	context.createMediaElementSource(wakeAudioElement).connect(gain)
+	gain.connect(context.destination)
+
+	return wakeAudioElement
+}
+
+/** Call this shortly before the sound is due. */
+export function playWakeAudio(audioElement?: HTMLAudioElement) {
+	const wakeAudioElement = audioElement && wakeAudio.get(audioElement)
+
+	if (!wakeAudioElement?.paused) {
+		return
+	}
+
+	wakeAudioElement.play().catch((err: unknown) => {
+		console.error(err)
+	})
+}
+
+/** Call this in an event handler. Browsers unlock audio only on user interaction, and iOS does so per element. */
+export async function loadAudio(data: { [key: string]: string }): Promise<void> {
+	for (const name in data) {
+		if (!audio[name]) {
+			audio[name] = new Audio(data[name])
+			wakeAudio.set(audio[name], createWakeAudio(data[name]))
 		}
-	})
-}
 
-export function playAudio(audioElement?: HTMLAudioElement): Promise<void> {
-	if (!audioElement) {
-		return Promise.reject(new Error('[playAudio] audioElement not found'))
+		audio[name].load()
+
+		const wakeAudioElement = wakeAudio.get(audio[name])
+
+		if (wakeAudioElement) {
+			wakeAudioElement.load()
+		}
 	}
 
-	return audioElement.play()
+	await context.resume()
 }
 
-export function pauseAudio(audioElement?: HTMLAudioElement): Promise<void> {
+export async function playAudio(audioElement?: HTMLAudioElement): Promise<void> {
 	if (!audioElement) {
-		return Promise.reject(new Error('[pauseAudio] audioElement not found'))
+		throw new Error('[playAudio] audioElement not found')
 	}
 
-	return new Promise((resolve) => {
+	await audioElement.play()
+}
+
+export function stopAudio() {
+	for (const audioElement of [...Object.values(audio), ...wakeAudio.values()]) {
 		audioElement.pause()
-		resolve()
-	})
+		audioElement.currentTime = 0
+	}
 }

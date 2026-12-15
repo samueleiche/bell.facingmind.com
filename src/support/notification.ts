@@ -18,7 +18,7 @@ export function getNotificationPermission() {
 }
 
 export function sendNotification(title: string, body: string) {
-	if (!getNotificationPermission().granted || !isWebNotificationSupported) {
+	if (!getNotificationPermission().granted) {
 		return
 	}
 
@@ -26,7 +26,7 @@ export function sendNotification(title: string, body: string) {
 		activeNotification?.close()
 
 		const notification = new Notification(title, {
-			body: body,
+			body,
 			icon: '/android-chrome-192x192.png',
 			silent: true,
 		})
@@ -43,7 +43,7 @@ export function sendNotification(title: string, body: string) {
 }
 
 export async function requestNotificationPermission(): Promise<void> {
-	if (!getNotificationPermission().default || !isWebNotificationSupported) {
+	if (!getNotificationPermission().default) {
 		return
 	}
 

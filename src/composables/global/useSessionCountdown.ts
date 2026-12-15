@@ -3,12 +3,14 @@ import { ref, readonly } from 'vue'
 const time = ref(-1)
 let timerId: number | undefined
 
-function clearTimer() {
+function clearSessionCountdown() {
 	clearInterval(timerId)
 	time.value = -1
 }
 
-function startTimer(startTime: number, onTimerEnd?: () => void) {
+function startSessionCountdown(startTime: number, onTimerEnd?: () => void) {
+	clearSessionCountdown()
+
 	time.value = startTime
 
 	timerId = window.setInterval(() => {
@@ -16,15 +18,15 @@ function startTimer(startTime: number, onTimerEnd?: () => void) {
 
 		if (time.value < 1) {
 			onTimerEnd?.()
-			clearTimer()
+			clearSessionCountdown()
 		}
 	}, 1000)
 }
 
-export function useCountDown() {
+export function useSessionCountdown() {
 	return {
 		time: readonly(time),
-		startTimer,
-		clearTimer,
+		startSessionCountdown,
+		clearSessionCountdown,
 	}
 }

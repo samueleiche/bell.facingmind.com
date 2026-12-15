@@ -16,3 +16,4 @@ export const isReducedMotionPreferred = () => window.matchMedia('(prefers-reduce
 
 export const minsToMs = (mins: number) => mins * 60 * 1000
 export const msToMins = (ms: number) => ms / (60 * 1000)
+export const floorToSecond = (ms: number) => Math.floor(ms / 1000) * 1000
