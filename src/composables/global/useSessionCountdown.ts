@@ -9,6 +9,8 @@ function clearSessionCountdown() {
 }
 
 function startSessionCountdown(startTime: number, onTimerEnd?: () => void) {
+	clearSessionCountdown()
+
 	time.value = startTime
 
 	timerId = window.setInterval(() => {
