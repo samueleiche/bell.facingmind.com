@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, onMounted, onBeforeUnmount, watchPostEffect, computed, useTemplateRef } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watchPostEffect, useTemplateRef } from 'vue'
 
 import { store } from '@/support/store'
 import { audio, playAudio, stopAudio, wakeAudioOutput } from '@/support/audio'
@@ -25,9 +25,9 @@ import { getPauseDuration } from './utils/pause'
 import { getTimerSchedule, isBellDue } from './utils/schedule'
 import {
 	MIN_VISIBLE_PROGRESS,
-	TRANSITION_IN_MS,
+	TRANSITION_DURATION_MS,
 	REWIND_DURATION_MS,
-	BELL_WAKE_LEAD,
+	BELL_WAKE_LEAD_MS,
 	ARC_COLOR,
 	PAUSE_ARC_COLOR,
 	RING_TRACK_COLOR,
@@ -49,9 +49,8 @@ const { time: countDownTime, startTimer } = useCountDown()
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
 const sessionClock = ref(0)
 
-const isOpeningBellEnabled = computed(() => store.state.openingBell)
-const roundDuration = computed(() => store.state.roundDuration)
-const pauseDuration = computed(() => getPauseDuration())
+const roundDuration = store.state.roundDuration
+const pauseDuration = getPauseDuration()
 
 function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	const ctx = canvas.getContext('2d')
@@ -90,6 +89,17 @@ function drawStaticLayer(ctx: CanvasRenderingContext2D) {
 	ctx.setTransform(transform)
 }
 
+async function playBell(label: string) {
+	await playAudio(audio.defaultBowl)
+
+	trackEvent('audio_play', {
+		category: 'Timer',
+		label,
+		value: msToMins(roundDuration),
+		nonInteraction: true,
+	})
+}
+
 onMounted(() => {
 	const canvas = canvasRef.value
 
@@ -103,15 +113,15 @@ onMounted(() => {
 	requestWakeLock()
 
 	const { start } = useTicker((sessionElapsed, deltaTime) => {
-		const schedule = getTimerSchedule(sessionElapsed, roundDuration.value, pauseDuration.value)
-		const prevSchedule = getTimerSchedule(sessionElapsed - deltaTime, roundDuration.value, pauseDuration.value)
+		const schedule = getTimerSchedule(sessionElapsed, roundDuration, pauseDuration)
+		const prevSchedule = getTimerSchedule(sessionElapsed - deltaTime, roundDuration, pauseDuration)
 		const isDue = isBellDue(prevSchedule, schedule, deltaTime)
 		const { isPause, phaseElapsed, phaseDuration } = schedule
 
 		// The session clock shows whole seconds, and an equal value triggers no update.
 		sessionClock.value = floorToSecond(sessionElapsed)
 
-		if (phaseDuration - phaseElapsed < BELL_WAKE_LEAD) {
+		if (phaseDuration - phaseElapsed < BELL_WAKE_LEAD_MS) {
 			wakeAudioOutput(audio.defaultBowl)
 		}
 
@@ -120,11 +130,11 @@ onMounted(() => {
 		const progress = phaseElapsed / phaseDuration
 		// begin arc from top (-Math.PI / 2 = -1.57) and end at the top (Math.PI * 2 - Math.PI / 2 = 4.71)
 		let startAngle = -mPI2
-		const endAngle = m2PI * progress + -mPI2
+		const endAngle = m2PI * progress - mPI2
 
 		// calc rewinding angle from startAngle
 		if (phaseElapsed > phaseDuration - REWIND_DURATION_MS) {
-			const elapsedRewind = Math.min(REWIND_DURATION_MS, phaseElapsed - phaseDuration + REWIND_DURATION_MS)
+			const elapsedRewind = phaseElapsed - phaseDuration + REWIND_DURATION_MS
 			const reverseProgress = 1 - elapsedRewind / REWIND_DURATION_MS
 			const reverseProgressEase = Math.max(easeInOutQuint(reverseProgress), MIN_VISIBLE_PROGRESS)
 
@@ -133,7 +143,7 @@ onMounted(() => {
 
 		const arc = {
 			...ring,
-			opacity: Math.min(sessionElapsed / TRANSITION_IN_MS, 1),
+			opacity: Math.min(sessionElapsed / TRANSITION_DURATION_MS, 1),
 			color: isPause ? PAUSE_ARC_COLOR : ARC_COLOR,
 		}
 
@@ -141,45 +151,21 @@ onMounted(() => {
 		drawArcTip({ ring: arc, angle: endAngle, ctx })
 
 		if (isDue) {
-			playAudio(audio.defaultBowl)
+			let label = 'Bell (round end)'
+			let message = 'Let go, begin again.'
 
-			const isPauseEnd = !isPause && pauseDuration.value > 0
+			if (isPause) {
+				const pauseMins = msToMins(pauseDuration)
 
-			const bellLabel = (() => {
-				if (isPauseEnd) {
-					return 'Bell (pause end)'
-				}
+				label = 'Bell (pause start)'
+				message = `Pause here, ${pauseMins} ${pauseMins === 1 ? 'minute' : 'minutes'}.`
+			} else if (pauseDuration > 0) {
+				label = 'Bell (pause end)'
+				message = 'Carry on, with awareness.'
+			}
 
-				if (isPause) {
-					return 'Bell (pause start)'
-				}
-
-				return 'Bell (round end)'
-			})()
-
-			const notificationTitle = 'Sati Bell'
-			const notificationBody = (() => {
-				if (isPauseEnd) {
-					return 'Carry on, with awareness.'
-				}
-
-				if (isPause) {
-					const pauseMins = msToMins(pauseDuration.value)
-
-					return `Pause here, ${pauseMins} ${pauseMins === 1 ? 'minute' : 'minutes'}.`
-				}
-
-				return 'Let go, begin again.'
-			})()
-
-			trackEvent('audio_play', {
-				category: 'Timer',
-				label: bellLabel,
-				value: msToMins(roundDuration.value),
-				nonInteraction: true,
-			})
-
-			sendNotification(notificationTitle, notificationBody)
+			playBell(label)
+			sendNotification('Sati Bell', message)
 		}
 	})
 
@@ -188,15 +174,8 @@ onMounted(() => {
 	})
 
 	async function startRound() {
-		if (isOpeningBellEnabled.value) {
-			await playAudio(audio.defaultBowl)
-
-			trackEvent('audio_play', {
-				category: 'Timer',
-				label: 'Bell (opening)',
-				value: msToMins(roundDuration.value),
-				nonInteraction: true,
-			})
+		if (store.state.openingBell) {
+			await playBell('Bell (opening)')
 		}
 
 		start()
@@ -215,24 +194,25 @@ watchPostEffect(() => {
 		return
 	}
 
-	const view = { width: layoutWidth.value, height: layoutHeight.value }
+	const view = {
+		width: layoutWidth.value,
+		height: layoutHeight.value,
+	}
 	const layerCtx = setupCanvas(staticLayer)
 
-	ring.center = { x: view.width / 2, y: view.height / 2 }
+	ring.center = {
+		x: view.width / 2,
+		y: view.height / 2,
+	}
 
 	drawBackground({ ctx: layerCtx, img: backgroundImage, view })
-	drawArc({ ring: { ...ring, opacity: 1, color: RING_TRACK_COLOR }, ctx: layerCtx })
-
+	drawArc({ ctx: layerCtx, ring: { ...ring, opacity: 1, color: RING_TRACK_COLOR } })
 	drawStaticLayer(setupCanvas(canvasRef.value))
 })
 
 onBeforeUnmount(() => {
-	try {
-		stopAudio()
-		releaseWakeLock()
-	} catch (err) {
-		console.error(err)
-	}
+	stopAudio()
+	releaseWakeLock()
 })
 </script>
 

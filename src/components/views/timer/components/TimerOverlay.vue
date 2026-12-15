@@ -12,6 +12,7 @@ import { useViewController } from '@/composables/global/useViewController/useVie
 import AppOverlay from '@/components/app/AppOverlay.vue'
 
 import { getPauseDuration } from '../utils/pause'
+import { PAUSE_ARC_COLOR } from '../utils/config'
 
 const props = defineProps<{
 	clock: number
@@ -119,7 +120,7 @@ function onClose() {
 }
 
 .active-round-pause {
-	color: rgb(187 191 189);
+	color: v-bind(PAUSE_ARC_COLOR);
 }
 
 .timer-stop-button-wrapper {
