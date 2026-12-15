@@ -1,6 +1,7 @@
 export const MIN_VISIBLE_PROGRESS = 0.0005 // min progress that can render on rewind; helps avoid flickering when starting progress from 0
 export const TRANSITION_IN_MS = 150 // initial circle transition in time
 export const REWIND_DURATION_MS = 2000
+export const BELL_WAKE_LEAD = 1000 // // The audio output gets this long to wake before a bell.
 
 export const CIRCLE_COLOR = 'rgb(249, 249, 249)'
 export const PAUSE_CIRCLE_COLOR = 'rgb(187, 191, 189)'

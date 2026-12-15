@@ -2,7 +2,7 @@
 import { onMounted, onBeforeUnmount, watchPostEffect, computed, useTemplateRef } from 'vue'
 
 import { store } from '@/support/store'
-import { audio, playAudio, pauseAudio } from '@/support/audio'
+import { audio, playAudio, stopAudio, wakeAudioOutput } from '@/support/audio'
 import { easeInOutQuint, toPx, m2PI, mPI2, msToMins, floorToSecond } from '@/support/utils'
 import { trackEvent, trackView } from '@/support/analytics'
 import { requestWakeLock, releaseWakeLock } from '@/support/wakeLock'
@@ -27,6 +27,7 @@ import {
 	MIN_VISIBLE_PROGRESS,
 	TRANSITION_IN_MS,
 	REWIND_DURATION_MS,
+	BELL_WAKE_LEAD,
 	CIRCLE_COLOR,
 	PAUSE_CIRCLE_COLOR,
 	CIRCLE_BACKGROUND_COLOR,
@@ -111,6 +112,10 @@ onMounted(() => {
 		prevElapsedTotal = elapsedTotal
 		// The session clock shows whole seconds, and an equal value triggers no update.
 		store.actions.setTimerElapsed(floorToSecond(elapsedTotal))
+
+		if (phaseDuration - phaseElapsed < BELL_WAKE_LEAD) {
+			wakeAudioOutput(audio.defaultBowl)
+		}
 
 		drawBackground({ ctx, img: backgroundImage })
 		drawCircle({
@@ -238,7 +243,7 @@ watchPostEffect(() => {
 
 onBeforeUnmount(() => {
 	try {
-		pauseAudio(audio.defaultBowl)
+		stopAudio()
 		releaseWakeLock()
 		store.actions.setTimerElapsed(0)
 	} catch (err) {
