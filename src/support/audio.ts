@@ -37,30 +37,30 @@ export async function cacheAudio(sources: string[]): Promise<void> {
 
 // Some output devices power down on silence, and then cut the start of the next sound.
 // A copy of the sound at this gain is too quiet to hear and wakes the device.
-const WAKE_GAIN = 0.001
-const wakeElements = new Map<HTMLAudioElement, HTMLAudioElement>()
+const WAKE_AUDIO_GAIN = 0.001
+const wakeAudio = new Map<HTMLAudioElement, HTMLAudioElement>()
 
 // The gain node sets the level, because iOS ignores the volume of an element.
-function createWakeElement(source: string) {
-	const wakeElement = new Audio(source)
+function createWakeAudio(source: string) {
+	const wakeAudioElement = new Audio(source)
 	const gain = context.createGain()
 
-	gain.gain.value = WAKE_GAIN
-	context.createMediaElementSource(wakeElement).connect(gain)
+	gain.gain.value = WAKE_AUDIO_GAIN
+	context.createMediaElementSource(wakeAudioElement).connect(gain)
 	gain.connect(context.destination)
 
-	return wakeElement
+	return wakeAudioElement
 }
 
 /** Call this a few seconds before the sound is due. */
-export function wakeAudioOutput(audioElement?: HTMLAudioElement) {
-	const wakeElement = audioElement && wakeElements.get(audioElement)
+export function playWakeAudio(audioElement?: HTMLAudioElement) {
+	const wakeAudioElement = audioElement && wakeAudio.get(audioElement)
 
-	if (!wakeElement?.paused) {
+	if (!wakeAudioElement?.paused) {
 		return
 	}
 
-	wakeElement.play().catch((err: unknown) => {
+	wakeAudioElement.play().catch((err: unknown) => {
 		console.error(err)
 	})
 }
@@ -73,15 +73,15 @@ export async function loadAudio(data: { [key: string]: string }): Promise<void> 
 	for (const name in data) {
 		if (!audio[name]) {
 			audio[name] = new Audio(data[name])
-			wakeElements.set(audio[name], createWakeElement(data[name]))
+			wakeAudio.set(audio[name], createWakeAudio(data[name]))
 		}
 
 		audio[name].load()
 
-		const wakeElement = wakeElements.get(audio[name])
+		const wakeAudioElement = wakeAudio.get(audio[name])
 
-		if (wakeElement) {
-			wakeElement.load()
+		if (wakeAudioElement) {
+			wakeAudioElement.load()
 		}
 	}
 
@@ -97,7 +97,7 @@ export async function playAudio(audioElement?: HTMLAudioElement): Promise<void> 
 }
 
 export function stopAudio() {
-	for (const audioElement of [...Object.values(audio), ...wakeElements.values()]) {
+	for (const audioElement of [...Object.values(audio), ...wakeAudio.values()]) {
 		audioElement.pause()
 		audioElement.currentTime = 0
 	}

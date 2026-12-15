@@ -2,7 +2,7 @@
 import { ref, onMounted, onBeforeUnmount, watchPostEffect, useTemplateRef } from 'vue'
 
 import { store } from '@/support/store'
-import { audio, playAudio, stopAudio, wakeAudioOutput } from '@/support/audio'
+import { audio, playAudio, stopAudio, playWakeAudio } from '@/support/audio'
 import { easeInOutQuint, toPx, m2PI, mPI2, msToMins, floorToSecond } from '@/support/utils'
 import { trackEvent, trackView } from '@/support/analytics'
 import { requestWakeLock, releaseWakeLock } from '@/support/wakeLock'
@@ -13,12 +13,12 @@ import { useLayoutSize } from '@/composables/useLayoutSize'
 import { useTicker } from '@/composables/useTicker'
 import { useOverlay, OverlayName } from '@/composables/global/useOverlay'
 import { useEventListener } from '@/composables/useEventListener'
-import { useCountDown } from '@/composables/global/useCountDown'
+import { useSessionCountdown } from '@/composables/global/useSessionCountdown'
 
 import AppLayout from '@/components/app/AppLayout.vue'
 import AppOverlayTransition from '@/components/app/AppOverlayTransition.vue'
 import TimerOverlay from './components/TimerOverlay.vue'
-import CountDownOverlay from './components/CountDownOverlay.vue'
+import SessionCountdownOverlay from './components/SessionCountdownOverlay.vue'
 
 import { drawArc, drawArcTip, drawBackground } from './utils/canvas'
 import { getPauseDuration } from './utils/pause'
@@ -27,7 +27,7 @@ import {
 	MIN_VISIBLE_PROGRESS,
 	TRANSITION_DURATION_MS,
 	REWIND_DURATION_MS,
-	BELL_WAKE_LEAD_MS,
+	WAKE_AUDIO_LEAD_MS,
 	ARC_COLOR,
 	PAUSE_ARC_COLOR,
 	RING_TRACK_COLOR,
@@ -44,7 +44,7 @@ updateThemeColorMeta('#000000')
 
 const { layoutWidth, layoutHeight } = useLayoutSize()
 const { addOverlay, isOverlayActive } = useOverlay()
-const { time: countDownTime, startTimer } = useCountDown()
+const { time: sessionCountdown, startSessionCountdown } = useSessionCountdown()
 
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
 const sessionClock = ref(0)
@@ -121,8 +121,8 @@ onMounted(() => {
 		// The session clock shows whole seconds, and an equal value triggers no update.
 		sessionClock.value = floorToSecond(sessionElapsed)
 
-		if (phaseDuration - phaseElapsed < BELL_WAKE_LEAD_MS) {
-			wakeAudioOutput(audio.defaultBowl)
+		if (phaseDuration - phaseElapsed < WAKE_AUDIO_LEAD_MS) {
+			playWakeAudio(audio.defaultBowl)
 		}
 
 		drawStaticLayer(ctx)
@@ -173,7 +173,7 @@ onMounted(() => {
 		addOverlay(OverlayName.Timer)
 	})
 
-	async function startRound() {
+	async function startSession() {
 		if (store.state.openingBell) {
 			await playBell('Bell (opening)')
 		}
@@ -181,8 +181,8 @@ onMounted(() => {
 		start()
 	}
 
-	startTimer(3, () => {
-		startRound().catch((err: unknown) => {
+	startSessionCountdown(3, () => {
+		startSession().catch((err: unknown) => {
 			alert(err)
 			console.error(err)
 		})
@@ -225,7 +225,7 @@ onBeforeUnmount(() => {
 		</AppOverlayTransition>
 
 		<AppOverlayTransition>
-			<CountDownOverlay v-if="countDownTime > 0" />
+			<SessionCountdownOverlay v-if="sessionCountdown > 0" />
 		</AppOverlayTransition>
 	</AppLayout>
 </template>

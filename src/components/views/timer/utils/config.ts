@@ -1,7 +1,7 @@
 export const MIN_VISIBLE_PROGRESS = 0.0005 // min progress that can render on rewind; helps avoid flickering when starting progress from 0
 export const TRANSITION_DURATION_MS = 150 // initial arc transition in time
 export const REWIND_DURATION_MS = 2000
-export const BELL_WAKE_LEAD_MS = 1000 // // The audio output gets this long to wake before a bell.
+export const WAKE_AUDIO_LEAD_MS = 1000 // // The audio output gets this long to wake before a bell.
 
 export const ARC_COLOR = 'rgb(249, 249, 249)'
 export const PAUSE_ARC_COLOR = 'rgb(187, 191, 189)'

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useCountDown } from '@/composables/global/useCountDown'
+import { useSessionCountdown } from '@/composables/global/useSessionCountdown'
 import AppOverlay from '@/components/app/AppOverlay.vue'
 import { useViewController } from '@/composables/global/useViewController/useViewController'
 
-const { time, clearTimer } = useCountDown()
+const { time, clearSessionCountdown } = useSessionCountdown()
 const { transitionToView, AppView } = useViewController()
 
-const countDownTime = computed(() => {
+const sessionCountdown = computed(() => {
 	return time.value > 0 ? String(time.value) : ''
 })
 
@@ -17,16 +17,16 @@ function onCancel() {
 	}
 
 	transitionToView(AppView.MENU)
-	clearTimer()
+	clearSessionCountdown()
 }
 </script>
 
 <template>
-	<AppOverlay class="count-down-overlay" @click="onCancel">
-		<div class="count-down-overlay-content">
-			<Transition name="count-down">
-				<div :key="countDownTime" class="count-down-time">
-					{{ countDownTime }}
+	<AppOverlay class="session-countdown-overlay" @click="onCancel">
+		<div class="session-countdown-overlay-content">
+			<Transition name="session-countdown">
+				<div :key="sessionCountdown" class="session-countdown-time">
+					{{ sessionCountdown }}
 				</div>
 			</Transition>
 		</div>
@@ -34,39 +34,39 @@ function onCancel() {
 </template>
 
 <style lang="scss" scoped>
-.count-down-overlay {
+.session-countdown-overlay {
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
 
-.count-down-overlay-content {
+.session-countdown-overlay-content {
 	display: flex;
 	justify-content: center;
 	align-items: center;
 }
 
-.count-down-time {
+.session-countdown-time {
 	position: absolute;
 	font-size: 52px;
 	font-weight: 700;
 	color: var(--primary-light);
 }
 
-.count-down-enter-active,
-.count-down-leave-active {
+.session-countdown-enter-active,
+.session-countdown-leave-active {
 	transition: all 250ms var(--ease-in-out-cubic);
 }
 
-.count-down-enter-from {
+.session-countdown-enter-from {
 	transform: translateY(18px);
 }
 
-.count-down-leave-to {
+.session-countdown-leave-to {
 	transform: translateY(-18px);
 }
 
-.count-down-enter-from,
-.count-down-leave-to {
+.session-countdown-enter-from,
+.session-countdown-leave-to {
 	opacity: 0;
 }
 </style>

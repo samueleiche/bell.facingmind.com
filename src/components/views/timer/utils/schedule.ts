@@ -3,25 +3,25 @@ export interface TimerSchedule {
 	phaseElapsed: number
 	phaseDuration: number
 	/** The count of phase ends between the session start and `elapsed`. */
-	boundaryCount: number
+	phaseEndCount: number
 }
 
 /**
- * Finds the phase at `elapsed` ms after the session start. Each round is a round part,
- * then a pause part of `pauseDuration` ms. A `pauseDuration` of 0 means no pause part.
+ * Finds the phase at `elapsed` ms after the session start. Each round is an activity phase,
+ * then a pause phase of `pauseDuration` ms. A `pauseDuration` of 0 means no pause phase.
  */
 export function getTimerSchedule(elapsed: number, roundDuration: number, pauseDuration: number): TimerSchedule {
 	const hasPause = pauseDuration > 0
-	const roundPartDuration = roundDuration - pauseDuration
+	const activityDuration = roundDuration - pauseDuration
 	const roundCount = Math.floor(elapsed / roundDuration)
 	const roundElapsed = elapsed - roundCount * roundDuration
-	const isPause = hasPause && roundElapsed >= roundPartDuration
+	const isPause = hasPause && roundElapsed >= activityDuration
 
 	return {
 		isPause,
-		phaseElapsed: isPause ? roundElapsed - roundPartDuration : roundElapsed,
-		phaseDuration: isPause ? pauseDuration : roundPartDuration,
-		boundaryCount: roundCount * (hasPause ? 2 : 1) + (isPause ? 1 : 0),
+		phaseElapsed: isPause ? roundElapsed - activityDuration : roundElapsed,
+		phaseDuration: isPause ? pauseDuration : activityDuration,
+		phaseEndCount: roundCount * (hasPause ? 2 : 1) + (isPause ? 1 : 0),
 	}
 }
 
@@ -33,5 +33,5 @@ const MAX_DELTA_TIME_MS = 90000
  * A phase end during sleep gets no bell.
  */
 export function isBellDue(prev: TimerSchedule, next: TimerSchedule, deltaTime: number) {
-	return next.boundaryCount > prev.boundaryCount && deltaTime <= MAX_DELTA_TIME_MS
+	return next.phaseEndCount > prev.phaseEndCount && deltaTime <= MAX_DELTA_TIME_MS
 }
