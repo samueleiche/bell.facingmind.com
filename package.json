@@ -1,6 +1,6 @@
 {
 	"name": "sati-bell",
-	"version": "1.10.0",
+	"version": "1.10.1",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -20,6 +20,7 @@
 	},
 	"dependencies": {
 		"@fontsource/inter": "^5.3.0",
+		"@fontsource/literata": "^5.3.1",
 		"vue": "^3.5.46"
 	},
 	"devDependencies": {

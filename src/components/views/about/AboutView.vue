@@ -23,7 +23,7 @@ function onBackClick(event: MouseEvent) {
 				<BackButton @click="onBackClick" />
 
 				<h1 class="about-title">Sati Bell</h1>
-				<p class="about-tagline">The sound of remembering.</p>
+				<p class="about-tagline">The sound of remembering</p>
 
 				<!-- eslint-disable-next-line vue/no-v-html -->
 				<div class="about-content" v-html="aboutHtml" />
@@ -52,13 +52,15 @@ function onBackClick(event: MouseEvent) {
 
 .about-title {
 	margin: 32px 0 0;
-	font-size: 24px;
-	line-height: 1.2;
+	font-family: 'Literata', serif;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.25;
 	text-align: center;
 }
 
 .about-tagline {
-	margin: 8px 0 40px;
+	margin: 6px 0 40px;
 	text-align: center;
 	opacity: 0.7;
 }
