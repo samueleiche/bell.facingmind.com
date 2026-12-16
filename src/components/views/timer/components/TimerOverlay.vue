@@ -101,6 +101,7 @@ function onClose() {
 	position: absolute;
 	font-size: 30px;
 	font-weight: 700;
+	font-variant-numeric: tabular-nums;
 }
 
 .active-round {
