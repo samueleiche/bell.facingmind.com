@@ -113,6 +113,13 @@ function onBackClick(event: MouseEvent) {
 
 	:deep(a) {
 		color: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.3em;
+
+		&:hover {
+			opacity: 0.7;
+		}
 	}
 }
 </style>
