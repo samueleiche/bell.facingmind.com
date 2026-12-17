@@ -96,10 +96,6 @@ function onBackClick(event: MouseEvent) {
 		margin-bottom: 8px;
 	}
 
-	:deep(li > ul) {
-		margin: 8px 0 0;
-	}
-
 	:deep(blockquote) {
 		margin: 0 0 16px;
 		padding: 4px 0 4px 16px;

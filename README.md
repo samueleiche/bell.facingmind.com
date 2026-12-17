@@ -156,12 +156,7 @@ npm run dev
 
 ## Credits
 
-- Inspired by:
-    - Thich Nhat Hanh’s _Bell of Mindfulness_
-    - Futureproof’s _Awareness_
-- Sound effect: Ben Burnes
-- Bowl image: SivanaSpirit
-- Background images: Geran de Klerk, Bahman Farzad, Otaka Photos
+Sati Bell is inspired by Thich Nhat Hanh’s _Bell of Mindfulness_ and Futureproof’s _Awareness_. The bell sound is by Ben Burnes, the bowl image by SivanaSpirit, and the backgrounds by Geran de Klerk, Bahman Farzad and Otaka Photos.
 
 ## Sharing the gift of mindfulness
 
