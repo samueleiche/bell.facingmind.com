@@ -4,15 +4,16 @@ import { computed } from 'vue'
 import { store } from '@/support/store'
 import { trackEvent } from '@/support/analytics'
 import { timerOptions } from '@/support/timerOptions'
-import { msToMins } from '@/support/utils'
+import { msToMins, toPx } from '@/support/utils'
 
+import { useLayoutSize, MAX_LAYOUT_SCALE } from '@/composables/useLayoutSize'
 import { useOverlay, OverlayName } from '@/composables/global/useOverlay'
 import { useViewController } from '@/composables/global/useViewController/useViewController'
 
 import AppOverlay from '@/components/app/AppOverlay.vue'
 
 import { getPauseDuration } from '../utils/pause'
-import { PAUSE_ARC_COLOR } from '../utils/config'
+import { PAUSE_ARC_COLOR, RING_RADIUS, RING_WIDTH } from '../utils/config'
 
 const props = defineProps<{
 	clock: number
@@ -20,6 +21,27 @@ const props = defineProps<{
 
 const { transitionToView, AppView } = useViewController()
 const { removeOverlay } = useOverlay()
+const { layoutScale } = useLayoutSize()
+
+const MIN_BUTTON_SIZE = 64
+const MAX_BUTTON_SIZE = 78
+const RING_EDGE_OFFSET = RING_RADIUS + RING_WIDTH / 2
+const MAX_RING_GAP = 28 // at the largest button size, the gap shrinks with the button
+const FONT_SIZE_RATIO = 11.5 / 52 // Same font size to size ratio as a lotus option (11.5px font on 52px)
+
+const computedButton = computed(() => {
+	const scaledSize = Math.round((MAX_BUTTON_SIZE * layoutScale.value) / MAX_LAYOUT_SCALE)
+	const buttonSize = Math.max(scaledSize, MIN_BUTTON_SIZE)
+	const innerSize = buttonSize - 12
+	const ringGap = Math.round((MAX_RING_GAP * buttonSize) / MAX_BUTTON_SIZE)
+
+	return {
+		size: toPx(buttonSize),
+		offset: toPx(RING_EDGE_OFFSET + ringGap + buttonSize / 2),
+		innerSize: toPx(innerSize),
+		fontSize: toPx(innerSize * FONT_SIZE_RATIO),
+	}
+})
 
 // With a pause, the label shows only the part of the round before the pause.
 const roundLabel = computed(() => {
@@ -73,8 +95,8 @@ function onClose() {
 				{{ elapsedTime }}
 			</div>
 
-			<div class="timer-stop-button-wrapper">
-				<button class="timer-stop-button" type="button" @click.stop="onStop">Back</button>
+			<div class="timer-stop-button">
+				<button class="timer-stop-button-inner" type="button" @click.stop="onStop">Back</button>
 			</div>
 		</div>
 	</AppOverlay>
@@ -124,26 +146,26 @@ function onClose() {
 	color: v-bind(PAUSE_ARC_COLOR);
 }
 
-.timer-stop-button-wrapper {
-	transform: translate3d(0, 174px, 0);
+.timer-stop-button {
+	transform: translate3d(0, v-bind('computedButton.offset'), 0);
 	display: flex;
 	justify-content: center;
 	align-items: center;
 	position: absolute;
-	width: 83px;
-	height: 83px;
+	width: v-bind('computedButton.size');
+	height: v-bind('computedButton.size');
 	overflow: hidden;
 	border-radius: 50%;
 }
 
-.timer-stop-button {
+.timer-stop-button-inner {
 	position: absolute;
-	width: 70px;
-	height: 70px;
+	width: v-bind('computedButton.innerSize');
+	height: v-bind('computedButton.innerSize');
 	border: 2px solid var(--primary-light);
 	border-radius: 50%;
 	font-weight: 700;
-	font-size: 16px;
+	font-size: v-bind('computedButton.fontSize');
 	color: var(--black);
 	background-color: var(--primary-light);
 	-webkit-tap-highlight-color: transparent;

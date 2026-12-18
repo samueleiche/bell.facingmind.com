@@ -28,13 +28,15 @@ import {
 	WAKE_AUDIO_LEAD_MS,
 	ARC_COLOR,
 	PAUSE_ARC_COLOR,
+	RING_RADIUS,
 	RING_TRACK_COLOR,
+	RING_WIDTH,
 	backgroundImage,
 } from './utils/config'
 
 const ring = {
-	radius: 100,
-	width: 8,
+	radius: RING_RADIUS,
+	width: RING_WIDTH,
 	center: { x: 0, y: 0 },
 }
 

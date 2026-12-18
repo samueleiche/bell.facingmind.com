@@ -9,7 +9,7 @@ const isLoaded = ref(false)
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StyleValue } from 'vue'
-import { toPx, clamp, m2PI, mPI2 } from '@/support/utils'
+import { toPx, m2PI, mPI2 } from '@/support/utils'
 import { store } from '@/support/store'
 import { useLayoutSize } from '@/composables/useLayoutSize'
 import type { MenuOption } from './utils/types'
@@ -23,25 +23,20 @@ const emit = defineEmits<{
 	'update:modelValue': [id: number, event: MouseEvent]
 }>()
 
-const { layoutWidth, layoutHeight } = useLayoutSize()
-const { round, min, cos, sin } = Math
+const { layoutWidth, layoutHeight, layoutScale } = useLayoutSize()
+const { round, cos, sin } = Math
 
-const MAX_RADIUS = 150
-const MIN_RADIUS = 100
-
-const MIN_ELEM_SIZE = 52
-const ELEM_SIZE_RATIO = MIN_RADIUS / MIN_ELEM_SIZE
+// Sizes at layout scale 1
+const BASE_RADIUS = 100
+const BASE_ELEM_SIZE = 52
+const BASE_FONT_SIZE = 11.5
 
 const TOP_ELEM_GAP_STEPS = 1.75 // One unit is the arc of one option
 
-const MIN_FONT_SIZE = 11.5
-const FONT_SIZE_RATIO = MIN_ELEM_SIZE / MIN_FONT_SIZE
-
 const computedOptions = computed<MenuOption[]>(() => {
-	const minDimension = min(layoutWidth.value, layoutHeight.value)
-	const radius = clamp(minDimension / 3, MIN_RADIUS, MAX_RADIUS)
-	const elemSize = radius / ELEM_SIZE_RATIO
-	const fontSize = elemSize / FONT_SIZE_RATIO
+	const radius = BASE_RADIUS * layoutScale.value
+	const elemSize = BASE_ELEM_SIZE * layoutScale.value
+	const fontSize = BASE_FONT_SIZE * layoutScale.value
 
 	const angleStep = m2PI / (props.options.length + TOP_ELEM_GAP_STEPS)
 
