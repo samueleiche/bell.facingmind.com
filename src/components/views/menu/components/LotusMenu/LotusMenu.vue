@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StyleValue } from 'vue'
-import { toPx, m2PI, mPI2 } from '@/support/utils'
+import { toPx, clamp, m2PI, mPI2 } from '@/support/utils'
 import { store } from '@/support/store'
 import { useLayoutSize } from '@/composables/useLayoutSize'
 import { useLotusMenu } from './composables/useLotusMenu'
@@ -18,21 +18,22 @@ const emit = defineEmits<{
 
 const { layoutWidth, layoutHeight } = useLayoutSize()
 const { isLoaded, getBorderGradient, MAX_RADIUS, MIN_RADIUS, ELEM_SIZE_RATIO, FONT_SIZE_RATIO } = useLotusMenu()
-const { round, max, min, cos, sin } = Math
+const { round, min, cos, sin } = Math
 
 const isReducedMotionMode = computed(() => store.state.reducedMotion)
 
 const computedOptions = computed<MenuOption[]>(() => {
-	const radius = max(min(layoutWidth.value / 3, MAX_RADIUS), MIN_RADIUS)
+	const minDimension = min(layoutWidth.value, layoutHeight.value)
+	const radius = clamp(minDimension / 3, MIN_RADIUS, MAX_RADIUS)
 	const elemSize = radius / ELEM_SIZE_RATIO
 	const fontSize = elemSize / FONT_SIZE_RATIO
 
-	const TOP_SPACE_ELEMENT_STEP = 1.75 // 1 unit is one element size
-	const angleStep = m2PI / (props.options.length + TOP_SPACE_ELEMENT_STEP)
+	const TOP_GAP_STEPS = 1.75 // 1 unit is one element size
+	const angleStep = m2PI / (props.options.length + TOP_GAP_STEPS)
 
 	let startAngle = -mPI2 // top center
 	// align the top spacing to the center of the circle
-	startAngle += angleStep * (TOP_SPACE_ELEMENT_STEP / 2)
+	startAngle += angleStep * (TOP_GAP_STEPS / 2)
 	startAngle += angleStep / 2
 
 	const result: MenuOption[] = []
