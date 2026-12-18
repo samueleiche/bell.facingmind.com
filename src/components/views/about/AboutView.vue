@@ -28,6 +28,8 @@ function onBackClick(event: MouseEvent) {
 				<!-- eslint-disable-next-line vue/no-v-html -->
 				<div class="about-content" v-html="aboutHtml" />
 
+				<p class="about-closing">Carry on, with awareness</p>
+
 				<BackButton @click="onBackClick" />
 			</div>
 		</div>
@@ -61,6 +63,12 @@ function onBackClick(event: MouseEvent) {
 
 .about-tagline {
 	margin: 6px 0 40px;
+	text-align: center;
+	opacity: 0.7;
+}
+
+.about-closing {
+	margin: 40px 0 20px;
 	text-align: center;
 	opacity: 0.7;
 }

@@ -2,9 +2,7 @@
 
 <h3 align="center">Sati Bell</h3>
 
-<p align="center">
-    The sound of remembering.
-</p>
+<p align="center">The sound of remembering</p>
 
 <p align="center">
     App available online at <b><a href="https://bell.facingmind.com">bell.facingmind.com</a></b>
