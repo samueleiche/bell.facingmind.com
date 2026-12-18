@@ -1,10 +1,17 @@
+<script lang="ts">
+import { ref } from 'vue'
+
+// module scope: shared and kept across mounts.
+// The entrance animation only has to play on the first mount.
+const isLoaded = ref(false)
+</script>
+
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StyleValue } from 'vue'
 import { toPx, clamp, m2PI, mPI2 } from '@/support/utils'
 import { store } from '@/support/store'
 import { useLayoutSize } from '@/composables/useLayoutSize'
-import { useLotusMenu } from './composables/useLotusMenu'
 import type { MenuOption } from './utils/types'
 
 const props = defineProps<{
@@ -17,10 +24,17 @@ const emit = defineEmits<{
 }>()
 
 const { layoutWidth, layoutHeight } = useLayoutSize()
-const { isLoaded, getBorderGradient, MAX_RADIUS, MIN_RADIUS, ELEM_SIZE_RATIO, FONT_SIZE_RATIO } = useLotusMenu()
 const { round, min, cos, sin } = Math
 
-const isReducedMotionMode = computed(() => store.state.reducedMotion)
+const MAX_RADIUS = 150
+const MIN_RADIUS = 100
+
+const MIN_ELEM_SIZE = 52
+const ELEM_SIZE_RATIO = MIN_RADIUS / MIN_ELEM_SIZE
+const TOP_ELEM_GAP_STEPS = 1.75 // 1 unit is one element size
+
+const MIN_FONT_SIZE = 11.5
+const FONT_SIZE_RATIO = MIN_ELEM_SIZE / MIN_FONT_SIZE
 
 const computedOptions = computed<MenuOption[]>(() => {
 	const minDimension = min(layoutWidth.value, layoutHeight.value)
@@ -28,12 +42,11 @@ const computedOptions = computed<MenuOption[]>(() => {
 	const elemSize = radius / ELEM_SIZE_RATIO
 	const fontSize = elemSize / FONT_SIZE_RATIO
 
-	const TOP_GAP_STEPS = 1.75 // 1 unit is one element size
-	const angleStep = m2PI / (props.options.length + TOP_GAP_STEPS)
+	const angleStep = m2PI / (props.options.length + TOP_ELEM_GAP_STEPS)
 
 	let startAngle = -mPI2 // top center
 	// align the top spacing to the center of the circle
-	startAngle += angleStep * (TOP_GAP_STEPS / 2)
+	startAngle += angleStep * (TOP_ELEM_GAP_STEPS / 2)
 	startAngle += angleStep / 2
 
 	const result: MenuOption[] = []
@@ -50,7 +63,7 @@ const computedOptions = computed<MenuOption[]>(() => {
 			'--transition-transform-x': toPx(Math.floor((radius / 10) * -cosθ)),
 			'--transition-transform-y': toPx(Math.floor((radius / 10) * -sinθ)),
 			'--transition-delay': 200 + i * 90 + 'ms',
-			'--transition-property': isReducedMotionMode.value ? 'opacity' : 'opacity, transform',
+			'--transition-property': store.state.reducedMotion ? 'opacity' : 'opacity, transform',
 			position: 'absolute',
 			fontSize: toPx(fontSize),
 			height: toPx(elemSize),
@@ -65,6 +78,12 @@ const computedOptions = computed<MenuOption[]>(() => {
 
 	return result
 })
+
+function getBorderGradient(angle: number) {
+	const deg = (angle + 55) * (180 / Math.PI)
+
+	return `linear-gradient(${deg}deg, var(--primary-light), var(--primary-light)) padding-box, linear-gradient(${deg}deg, var(--primary-dark), #997b3e 60%) border-box`
+}
 
 function onClick(option: MenuOption, event: MouseEvent) {
 	emit('update:modelValue', option.id, event)
