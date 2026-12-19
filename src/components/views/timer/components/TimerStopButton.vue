@@ -8,7 +8,7 @@ const emit = defineEmits<{
 	click: [event: MouseEvent]
 }>()
 
-const { layoutScale } = useLayoutSize()
+const { layoutWidth, layoutHeight, layoutScale } = useLayoutSize()
 
 const MIN_BUTTON_SIZE = 64
 const MAX_BUTTON_SIZE = 84
@@ -16,16 +16,23 @@ const RING_EDGE_OFFSET = RING_RADIUS + RING_WIDTH / 2
 const MAX_RING_GAP = 28 // at the largest button size, the gap shrinks with the button
 const FONT_SIZE_RATIO = 11.5 / 52 // Same font size to size ratio as a lotus option (11.5px font on 52px)
 const BUTTON_RING_SIZE = 12 // The ring sits 8px outside the inner padding box (inside its 2px border): 2 × (8 - 2)
+const MIN_LAYOUT_EDGE_GAP = 16
 
 const computedButton = computed(() => {
 	const scaledSize = Math.round((MAX_BUTTON_SIZE * layoutScale.value) / MAX_LAYOUT_SCALE)
 	const buttonSize = Math.max(scaledSize, MIN_BUTTON_SIZE)
 	const innerSize = buttonSize - BUTTON_RING_SIZE // Matches a lotus option's element: the black gap and the ring lie outside it
 	const ringGap = Math.round((MAX_RING_GAP * buttonSize) / MAX_BUTTON_SIZE)
+	const offset = RING_EDGE_OFFSET + ringGap + buttonSize / 2
+
+	// In a short landscape layout, the button goes to the right of the ring when it does not fit below it.
+	const stackHeight = 2 * (offset + buttonSize / 2 + MIN_LAYOUT_EDGE_GAP)
+	const isRightOfRing = layoutWidth.value > layoutHeight.value && layoutHeight.value < stackHeight
+	const [x, y] = isRightOfRing ? [offset, 0] : [0, offset]
 
 	return {
 		size: toPx(buttonSize),
-		offset: toPx(RING_EDGE_OFFSET + ringGap + buttonSize / 2),
+		transform: `translate3d(${toPx(x)}, ${toPx(y)}, 0)`,
 		innerSize: toPx(innerSize),
 		fontSize: toPx(innerSize * FONT_SIZE_RATIO),
 	}
@@ -44,7 +51,7 @@ function onClick(event: MouseEvent) {
 
 <style lang="scss" scoped>
 .timer-stop-button {
-	transform: translate3d(0, v-bind('computedButton.offset'), 0);
+	transform: v-bind('computedButton.transform');
 	display: flex;
 	justify-content: center;
 	align-items: center;
